@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - INEGI_API_TOKEN=${INEGI_API_TOKEN}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - ALPHA_VANTAGE_API_TOKEN=${ALPHA_VANTAGE_API_TOKEN}
+      # If running Ollama on the host machine, use host.docker.internal
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434/api/generate
+    volumes:
+      - .:/app

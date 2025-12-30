@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Business Gen | Consultor Inteligente</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <img src="img/logo.jpg" alt="CAFES UNISON Logo">
+            <h1>AI Business Gen</h1>
+            <p>Generador de Planes de Negocio con Inteligencia Real</p>
+        </header>
+
+        <main>
+            <section id="input-section" class="card">
+                <h2>1. Datos del Negocio</h2>
+                <form id="business-form">
+                    <div class="form-group">
+                        <label for="name">Nombre del Negocio</label>
+                        <input type="text" id="name" placeholder="Ej. Cafetería Aroma" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="idea">Descripción de la Idea</label>
+                        <textarea id="idea" rows="3"
+                            placeholder="Una cafetería de especialidad con granos de Chiapas..." required></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group half">
+                            <label for="sector">Sector / Giro</label>
+                            <input type="text" id="sector" placeholder="Ej. Cafetería, Restaurante" required>
+                        </div>
+                        <div class="form-group half">
+                            <label for="location">Ubicación (Ciudad)</label>
+                            <input type="text" id="location" placeholder="Ej. Hermosillo, Sonora" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="capital">Capital Inicial Disponible (MXN)</label>
+                        <input type="number" id="capital" placeholder="Ej. 150000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Proveedor de IA</label>
+                        <div class="toggle-container">
+                            <label class="radio-label">
+                                <input type="radio" name="model_type" value="local" checked
+                                    onchange="toggleModelInput()">
+                                Local (Ollama)
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="model_type" value="cloud" onchange="toggleModelInput()">
+                                Nube (Gemini)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="ollama-model-group">
+                        <label for="ollama_model">Modelo Ollama Instalado</label>
+                        <select id="ollama_model">
+                            <option value="loading">Cargando modelos...</option>
+                        </select>
+                        <small style="color: #94a3b8;">Detectados automáticamente de tu instalación local.</small>
+                    </div>
+
+                    <button type="submit" id="generate-btn" class="primary-btn">Generar Plan de Negocios</button>
+                </form>
+            </section>
+
+            <section id="results-section" class="hidden">
+                <div id="loader" class="hidden">
+                    <div class="spinner"></div>
+                    <p id="loader-text">Analizando mercado con INEGI...</p>
+                </div>
+
+                <div id="market-result" class="result-card hidden">
+                    <h3>📊 Análisis de Mercado (Datos Reales)</h3>
+                    <div class="content"></div>
+                </div>
+
+                <div id="strategy-result" class="result-card hidden">
+                    <h3>🎯 Planeación Estratégica</h3>
+                    <div class="content"></div>
+                </div>
+
+                <div id="financial-result" class="result-card hidden">
+                    <h3>💰 Proyección Financiera</h3>
+                    <div class="content"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
