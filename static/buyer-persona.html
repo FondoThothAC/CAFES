@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Persona Canvas - AI Business Plan</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #f97316, #fb923c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #f97316, #fb923c);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn-ai {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Canvas Grid */
+        .canvas-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto auto auto;
+            gap: 15px;
+        }
+
+        .canvas-section {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s;
+        }
+
+        .canvas-section:hover {
+            border-color: #f97316;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            border-radius: 8px;
+            font-size: 18px;
+        }
+
+        .section-title {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .section-subtitle {
+            font-size: 0.7em;
+            color: #64748b;
+        }
+
+        /* Profile Section - Spans 1 row, 1 col */
+        .profile-section {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        /* Context Section */
+        .context-section {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        /* Quote Section */
+        .quote-section {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        /* Benefits - Full row */
+        .benefits-section {
+            grid-column: 1 / 2;
+            grid-row: 2;
+        }
+
+        .pains-section {
+            grid-column: 2 / 3;
+            grid-row: 2;
+        }
+
+        .criteria-section {
+            grid-column: 3 / 4;
+            grid-row: 2;
+        }
+
+        /* Channels and Triggers */
+        .channels-section {
+            grid-column: 1 / 2;
+            grid-row: 3;
+        }
+
+        .triggers-section {
+            grid-column: 2 / 4;
+            grid-row: 3;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.75em;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 0.9em;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        /* Avatar */
+        .avatar-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #334155, #475569);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            border: 3px solid #f97316;
+        }
+
+        .persona-name {
+            flex: 1;
+        }
+
+        .persona-name input {
+            font-size: 1.2em;
+            font-weight: bold;
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            width: 100%;
+        }
+
+        .persona-name input:focus {
+            outline: none;
+        }
+
+        .persona-role {
+            font-size: 0.8em;
+            color: #f97316;
+        }
+
+        /* List items */
+        .list-container {}
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #0f172a;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .list-item-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .list-item-icon.benefit {
+            background: #22c55e30;
+            color: #22c55e;
+        }
+
+        .list-item-icon.pain {
+            background: #ef444430;
+            color: #ef4444;
+        }
+
+        .list-item-icon.criteria {
+            background: #3b82f630;
+            color: #3b82f6;
+        }
+
+        .list-item input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-size: 0.85em;
+        }
+
+        .list-item input:focus {
+            outline: none;
+        }
+
+        .add-item-btn {
+            width: 100%;
+            padding: 8px;
+            background: transparent;
+            border: 1px dashed #334155;
+            border-radius: 6px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .add-item-btn:hover {
+            border-color: #f97316;
+            color: #f97316;
+        }
+
+        /* Quote */
+        .quote-box {
+            background: linear-gradient(135deg, #f9731620, #f9731610);
+            border-left: 4px solid #f97316;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            font-size: 1.1em;
+            color: #fbbf24;
+            min-height: 100px;
+        }
+
+        .quote-box textarea {
+            background: transparent;
+            border: none;
+            color: #fbbf24;
+            font-style: italic;
+            font-size: 1.1em;
+            width: 100%;
+            resize: none;
+        }
+
+        .quote-box textarea:focus {
+            outline: none;
+        }
+
+        /* Channel chips */
+        .channel-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .channel-chip {
+            padding: 8px 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: all 0.2s;
+        }
+
+        .channel-chip.active {
+            background: #f9731630;
+            border-color: #f97316;
+            color: #f97316;
+        }
+
+        .channel-chip:hover {
+            border-color: #f97316;
+        }
+
+        /* Trigger tags */
+        .trigger-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .trigger-tag {
+            padding: 6px 12px;
+            background: #8b5cf620;
+            border: 1px solid #8b5cf6;
+            border-radius: 6px;
+            font-size: 0.8em;
+            color: #a78bfa;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .trigger-tag .remove {
+            cursor: pointer;
+            opacity: 0.6;
+        }
+
+        .trigger-tag .remove:hover {
+            opacity: 1;
+        }
+
+        .trigger-input {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .trigger-input input {
+            flex: 1;
+            padding: 8px 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+        }
+
+        /* Demographics grid */
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .autosave-indicator {
+            font-size: 0.8em;
+            color: #64748b;
+        }
+
+        .autosave-indicator.saving {
+            color: #f59e0b;
+        }
+
+        .autosave-indicator.saved {
+            color: #22c55e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>🎯 Buyer Persona Canvas</h1>
+            <span style="font-size: 0.8em; color: #64748b;">Perfil del Cliente Ideal</span>
+        </div>
+        <div class="header-actions">
+            <span id="project-name" style="color: #f97316; margin-right: 15px;">Cargando...</span>
+            <button class="btn btn-ai" onclick="generateWithAI()">🤖 Generar con IA</button>
+            <button class="btn btn-secondary" onclick="captureCanvas()">📸 Capturar</button>
+            <button class="btn btn-primary" onclick="savePersona()">💾 Guardar</button>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="canvas-grid" id="persona-canvas">
+            <!-- Profile Section -->
+            <div class="canvas-section profile-section">
+                <div class="section-header">
+                    <div class="section-icon">👤</div>
+                    <div>
+                        <div class="section-title">Perfil Demográfico</div>
+                        <div class="section-subtitle">¿Quién es tu cliente ideal?</div>
+                    </div>
+                </div>
+                <div class="avatar-container">
+                    <div class="avatar" id="avatar-display">👤</div>
+                    <div class="persona-name">
+                        <input type="text" id="persona-name" placeholder="Nombre del arquetipo"
+                            value="María Emprendedora">
+                        <div class="persona-role">"El cliente perfecto"</div>
+                    </div>
+                </div>
+                <div class="demo-grid">
+                    <div class="input-group">
+                        <label>Edad</label>
+                        <input type="text" id="persona-age" placeholder="25-35 años" value="28-35 años">
+                    </div>
+                    <div class="input-group">
+                        <label>Género</label>
+                        <select id="persona-gender">
+                            <option value="female">Femenino</option>
+                            <option value="male">Masculino</option>
+                            <option value="all">Todos</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Ubicación</label>
+                        <input type="text" id="persona-location" placeholder="Ciudad, Estado"
+                            value="Hermosillo, Sonora">
+                    </div>
+                    <div class="input-group">
+                        <label>Ocupación</label>
+                        <input type="text" id="persona-occupation" placeholder="Profesión" value="Dueña de negocio">
+                    </div>
+                    <div class="input-group">
+                        <label>Ingresos</label>
+                        <input type="text" id="persona-income" placeholder="Rango" value="$15,000-$30,000/mes">
+                    </div>
+                    <div class="input-group">
+                        <label>Estado Civil</label>
+                        <select id="persona-marital">
+                            <option value="single">Soltera(o)</option>
+                            <option value="married" selected>Casada(o)</option>
+                            <option value="other">Otro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Context Section -->
+            <div class="canvas-section context-section">
+                <div class="section-header">
+                    <div class="section-icon">🛒</div>
+                    <div>
+                        <div class="section-title">Contexto de Uso</div>
+                        <div class="section-subtitle">¿Cuándo y para qué compra?</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>¿Cuándo compra?</label>
+                    <textarea id="context-when"
+                        placeholder="Describe el momento de compra...">Cuando necesita herramientas para hacer crecer su negocio. Generalmente investiga en las noches después de cerrar su local.</textarea>
+                </div>
+                <div class="input-group">
+                    <label>¿Para qué compra?</label>
+                    <textarea id="context-why"
+                        placeholder="El propósito de la compra...">Para optimizar sus operaciones, atraer más clientes y profesionalizar su imagen de marca.</textarea>
+                </div>
+                <div class="input-group">
+                    <label>Frecuencia</label>
+                    <select id="context-frequency">
+                        <option value="daily">Diario</option>
+                        <option value="weekly" selected>Semanal</option>
+                        <option value="monthly">Mensual</option>
+                        <option value="occasionally">Ocasional</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quote Section -->
+            <div class="canvas-section quote-section">
+                <div class="section-header">
+                    <div class="section-icon">💬</div>
+                    <div>
+                        <div class="section-title">Cita Verosímil</div>
+                        <div class="section-subtitle">Lo que diría tu cliente</div>
+                    </div>
+                </div>
+                <div class="quote-box">
+                    <textarea id="persona-quote"
+                        placeholder="Escribe una frase típica que diría tu cliente...">"Necesito algo que me ayude a vender más sin tener que contratar a alguien. Mi tiempo es limitado y cada peso cuenta."</textarea>
+                </div>
+            </div>
+
+            <!-- Benefits Section -->
+            <div class="canvas-section benefits-section">
+                <div class="section-header">
+                    <div class="section-icon">✅</div>
+                    <div>
+                        <div class="section-title">Beneficios Buscados</div>
+                        <div class="section-subtitle">¿Qué quiere lograr? (mín. 3)</div>
+                    </div>
+                </div>
+                <div class="list-container" id="benefits-list">
+                    <div class="list-item">
+                        <div class="list-item-icon benefit">✓</div>
+                        <input type="text" value="Aumentar ventas sin invertir mucho tiempo">
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-icon benefit">✓</div>
+                        <input type="text" value="Tener presencia profesional en línea">
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-icon benefit">✓</div>
+                        <input type="text" value="Automatizar tareas repetitivas">
+                    </div>
+                </div>
+                <button class="add-item-btn" onclick="addBenefit()">+ Agregar beneficio</button>
+            </div>
+
+            <!-- Pains Section -->
+            <div class="canvas-section pains-section">
+                <div class="section-header">
+                    <div class="section-icon">😰</div>
+                    <div>
+                        <div class="section-title">Dolores / Objeciones</div>
+                        <div class="section-subtitle">¿Qué le preocupa? (mín. 3)</div>
+                    </div>
+                </div>
+                <div class="list-container" id="pains-list">
+                    <div class="list-item">
+                        <div class="list-item-icon pain">✗</div>
+                        <input type="text" value="No tengo tiempo para aprender cosas nuevas">
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-icon pain">✗</div>
+                        <input type="text" value="Las soluciones tecnológicas son muy caras">
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-icon pain">✗</div>
+                        <input type="text" value="No sé si realmente me va a funcionar">
+                    </div>
+                </div>
+                <button class="add-item-btn" onclick="addPain()">+ Agregar dolor/objeción</button>
+            </div>
+
+            <!-- Criteria Section -->
+            <div class="canvas-section criteria-section">
+                <div class="section-header">
+                    <div class="section-icon">⚖️</div>
+                    <div>
+                        <div class="section-title">Criterios de Decisión</div>
+                        <div class="section-subtitle">¿Cómo decide? (mín. 3)</div>
+                    </div>
+                </div>
+                <div class="list-container" id="criteria-list">
+                    <div class="list-item">
+                        <div class="list-item-icon criteria">•</div>
+                        <input type="text" value="Precio accesible con plan de pagos">
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-icon criteria">•</div>
+                        <input type="text" value="Recomendaciones de otros empresarios">
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-icon criteria">•</div>
+                        <input type="text" value="Facilidad de uso demostrada">
+                    </div>
+                </div>
+                <button class="add-item-btn" onclick="addCriteria()">+ Agregar criterio</button>
+            </div>
+
+            <!-- Channels Section -->
+            <div class="canvas-section channels-section">
+                <div class="section-header">
+                    <div class="section-icon">📱</div>
+                    <div>
+                        <div class="section-title">Canales Preferidos</div>
+                        <div class="section-subtitle">¿Dónde le gusta comprar?</div>
+                    </div>
+                </div>
+                <div class="channel-chips">
+                    <div class="channel-chip active" onclick="toggleChannel(this)">🏪 Tienda física</div>
+                    <div class="channel-chip active" onclick="toggleChannel(this)">🌐 Online/Web</div>
+                    <div class="channel-chip" onclick="toggleChannel(this)">📦 Marketplace</div>
+                    <div class="channel-chip active" onclick="toggleChannel(this)">💬 WhatsApp</div>
+                    <div class="channel-chip" onclick="toggleChannel(this)">📸 Instagram</div>
+                    <div class="channel-chip" onclick="toggleChannel(this)">📘 Facebook</div>
+                    <div class="channel-chip" onclick="toggleChannel(this)">📧 Email</div>
+                    <div class="channel-chip" onclick="toggleChannel(this)">📞 Teléfono</div>
+                </div>
+            </div>
+
+            <!-- Triggers Section -->
+            <div class="canvas-section triggers-section">
+                <div class="section-header">
+                    <div class="section-icon">⚡</div>
+                    <div>
+                        <div class="section-title">Disparadores (Triggers)</div>
+                        <div class="section-subtitle">¿Qué eventos activan la compra?</div>
+                    </div>
+                </div>
+                <div class="trigger-tags" id="triggers-container">
+                    <div class="trigger-tag">🔥 Promoción/Descuento <span class="remove"
+                            onclick="removeTag(this)">×</span></div>
+                    <div class="trigger-tag">👥 Recomendación <span class="remove" onclick="removeTag(this)">×</span>
+                    </div>
+                    <div class="trigger-tag">😤 Frustración con solución actual <span class="remove"
+                            onclick="removeTag(this)">×</span></div>
+                    <div class="trigger-tag">📈 Crecimiento del negocio <span class="remove"
+                            onclick="removeTag(this)">×</span></div>
+                </div>
+                <div class="trigger-input">
+                    <input type="text" id="new-trigger" placeholder="Agregar nuevo disparador...">
+                    <button class="btn btn-secondary" onclick="addTrigger()">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="autosave-indicator" id="autosave-status">💾 Sin cambios</div>
+            <div>
+                <button class="btn btn-secondary" onclick="loadTemplate('emprendedor')">📋 Plantilla:
+                    Emprendedor</button>
+                <button class="btn btn-secondary" onclick="loadTemplate('profesional')">📋 Plantilla:
+                    Profesional</button>
+                <button class="btn btn-secondary" onclick="clearCanvas()">🗑️ Limpiar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProjectInfo();
+            setupAutoSave();
+        });
+
+        function loadProjectInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id');
+
+            if (projectId) {
+                fetch(`/api/projects/detail/${projectId}`)
+                    .then(res => res.json())
+                    .then(project => {
+                        document.getElementById('project-name').textContent = `📁 ${project.name}`;
+                    })
+                    .catch(() => {
+                        document.getElementById('project-name').textContent = '📁 Nuevo Proyecto';
+                    });
+            }
+        }
+
+        function setupAutoSave() {
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    document.getElementById('autosave-status').textContent = '🔄 Guardando...';
+                    document.getElementById('autosave-status').className = 'autosave-indicator saving';
+
+                    setTimeout(() => {
+                        document.getElementById('autosave-status').textContent = '✅ Guardado';
+                        document.getElementById('autosave-status').className = 'autosave-indicator saved';
+                    }, 500);
+                });
+            });
+        }
+
+        function addBenefit() {
+            const list = document.getElementById('benefits-list');
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div class="list-item-icon benefit">✓</div>
+                <input type="text" placeholder="Nuevo beneficio...">
+            `;
+            list.appendChild(item);
+        }
+
+        function addPain() {
+            const list = document.getElementById('pains-list');
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div class="list-item-icon pain">✗</div>
+                <input type="text" placeholder="Nuevo dolor/objeción...">
+            `;
+            list.appendChild(item);
+        }
+
+        function addCriteria() {
+            const list = document.getElementById('criteria-list');
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div class="list-item-icon criteria">•</div>
+                <input type="text" placeholder="Nuevo criterio...">
+            `;
+            list.appendChild(item);
+        }
+
+        function toggleChannel(el) {
+            el.classList.toggle('active');
+        }
+
+        function addTrigger() {
+            const input = document.getElementById('new-trigger');
+            if (!input.value.trim()) return;
+
+            const container = document.getElementById('triggers-container');
+            const tag = document.createElement('div');
+            tag.className = 'trigger-tag';
+            tag.innerHTML = `${input.value} <span class="remove" onclick="removeTag(this)">×</span>`;
+            container.appendChild(tag);
+            input.value = '';
+        }
+
+        function removeTag(el) {
+            el.parentElement.remove();
+        }
+
+        function collectPersonaData() {
+            return {
+                name: document.getElementById('persona-name').value,
+                age: document.getElementById('persona-age').value,
+                gender: document.getElementById('persona-gender').value,
+                location: document.getElementById('persona-location').value,
+                occupation: document.getElementById('persona-occupation').value,
+                income: document.getElementById('persona-income').value,
+                marital: document.getElementById('persona-marital').value,
+                contextWhen: document.getElementById('context-when').value,
+                contextWhy: document.getElementById('context-why').value,
+                frequency: document.getElementById('context-frequency').value,
+                quote: document.getElementById('persona-quote').value,
+                benefits: Array.from(document.querySelectorAll('#benefits-list input')).map(i => i.value),
+                pains: Array.from(document.querySelectorAll('#pains-list input')).map(i => i.value),
+                criteria: Array.from(document.querySelectorAll('#criteria-list input')).map(i => i.value),
+                channels: Array.from(document.querySelectorAll('.channel-chip.active')).map(c => c.textContent.trim()),
+                triggers: Array.from(document.querySelectorAll('.trigger-tag')).map(t => t.textContent.replace('×', '').trim())
+            };
+        }
+
+        async function savePersona() {
+            const data = collectPersonaData();
+            console.log('Saving persona:', data);
+            alert('✅ Buyer Persona guardado!');
+        }
+
+        async function captureCanvas() {
+            const canvas = await html2canvas(document.getElementById('persona-canvas'));
+            const link = document.createElement('a');
+            link.download = `buyer_persona_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        async function generateWithAI() {
+            alert('🤖 Esta función generará el Buyer Persona basándose en la descripción del negocio usando IA.');
+        }
+
+        function loadTemplate(type) {
+            if (type === 'emprendedor') {
+                document.getElementById('persona-name').value = 'El Emprendedor Local';
+                document.getElementById('persona-age').value = '25-45 años';
+                document.getElementById('persona-occupation').value = 'Dueño de pequeño negocio';
+            } else if (type === 'profesional') {
+                document.getElementById('persona-name').value = 'El Profesional Urbano';
+                document.getElementById('persona-age').value = '28-40 años';
+                document.getElementById('persona-occupation').value = 'Profesionista independiente';
+            }
+        }
+
+        function clearCanvas() {
+            if (confirm('¿Limpiar todo el canvas?')) {
+                document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+            }
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

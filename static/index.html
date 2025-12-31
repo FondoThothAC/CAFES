@@ -13,16 +13,226 @@
 </head>
 
 <body>
+
+    <!-- Login Modal (Hidden by default to prevent FOUC) -->
+    <div id="login-modal" class="modal" style="display: none;">
+        <script>
+            // Check session immediately
+            (function () {
+                try {
+                    const user = localStorage.getItem('currentUser');
+                    if (!user) {
+                        document.getElementById('login-modal').style.display = 'block';
+                    } else {
+                        // Optional: Pre-fill or prepare UI if needed
+                    }
+                } catch (e) {
+                    document.getElementById('login-modal').style.display = 'block';
+                }
+            })();
+        </script>
+        <div class="modal-content">
+            <h2>Acceso CAFES UNISON</h2>
+            <p>Ingresa tu usuario y PIN para continuar.</p>
+            <div class="form-group">
+                <input type="text" id="username-input" placeholder="Usuario (ej. admin)" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="pin-input" placeholder="PIN de 4 dígitos" maxlength="4" required>
+            </div>
+            <div class="row">
+                <button class="primary-btn half" onclick="login()">Ingresar</button>
+                <button class="secondary-btn half" onclick="registerUser()"
+                    style="background-color: transparent; border: 1px solid var(--primary); color: var(--primary);">Registrar</button>
+            </div>
+            <button onclick="loginAsGuest()"
+                style="width: 100%; margin-top: 10px; padding: 10px; background: transparent; border: 1px dashed #666; color: #ccc; cursor: pointer;">Entrar
+                como Invitado (Solo Lectura)</button>
+
+            <p class="error-msg" id="login-error"></p>
+        </div>
+    </div>
+
     <div class="container">
         <header>
+            <div class="top-bar">
+                <div id="user-display">👤 Invitado</div>
+                <select id="project-select" onchange="switchProject()">
+                    <option value="">Seleccionar Proyecto...</option>
+                    <option value="new">+ Nuevo Proyecto</option>
+                </select>
+            </div>
             <img src="img/logo.jpg" alt="CAFES UNISON Logo">
             <h1>AI Business Gen</h1>
-            <p>Generador de Planes de Negocio con Inteligencia Real</p>
+            <p>Plataforma Colaborativa de Planes de Negocio</p>
         </header>
 
-        <main>
+        <main id="main-content" class="hidden">
+
+            <!-- Upload Section -->
+            <div class="card">
+                <h3>📂 Base de Conocimiento (RAG)</h3>
+                <p>Sube documentos (PDF, TXT, CSV) para que la IA los use de contexto.</p>
+                <div class="row">
+                    <input type="file" id="rag-upload" class="half">
+                    <button class="primary-btn half" onclick="uploadDocument()">Subir al Cerebro</button>
+                </div>
+            </div>
+
+            <!-- Project Dashboard - Section Checklist & Evidence -->
+            <div id="project-dashboard" class="card hidden">
+                <h3>📊 Dashboard del Proyecto</h3>
+                <p id="dashboard-project-name" style="font-weight: bold; color: #f39c12;"></p>
+
+                <!-- Section Checklist -->
+                <div style="margin: 15px 0;">
+                    <h4 style="margin-bottom: 10px;">📋 Secciones del Plan de Negocios</h4>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                        <thead>
+                            <tr style="background: rgba(243, 156, 18, 0.2);">
+                                <th style="padding: 8px; text-align: left;">#</th>
+                                <th style="padding: 8px; text-align: left;">Sección</th>
+                                <th style="padding: 8px; text-align: center;">Estado</th>
+                                <th style="padding: 8px; text-align: left;">Evidencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="section-checklist">
+                            <tr>
+                                <td>1</td>
+                                <td>Descripción General</td>
+                                <td id="sec1-status" style="text-align:center;">⏳</td>
+                                <td id="sec1-evidence">-</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Planeación Estratégica</td>
+                                <td id="sec2-status" style="text-align:center;">⏳</td>
+                                <td id="sec2-evidence">-</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Mercado (Investigación)</td>
+                                <td id="sec3-status" style="text-align:center;">⏳</td>
+                                <td id="sec3-evidence">📍 Mapas, Análisis</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>Equipo de Trabajo</td>
+                                <td id="sec4-status" style="text-align:center;">⏳</td>
+                                <td id="sec4-evidence">-</td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>Producción</td>
+                                <td id="sec5-status" style="text-align:center;">⏳</td>
+                                <td id="sec5-evidence">📷 Fotos Equipo</td>
+                            </tr>
+                            <tr style="background: rgba(46, 204, 113, 0.1);">
+                                <td>6</td>
+                                <td><strong>Finanzas (Corrida)</strong></td>
+                                <td id="sec6-status" style="text-align:center;">⏳</td>
+                                <td id="sec6-evidence">💰 Cotizaciones, Corrida</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Evidence Gallery -->
+                <div style="margin-top: 20px; padding: 15px; background: rgba(52, 73, 94, 0.3); border-radius: 8px;">
+                    <h4>📎 Evidencia Financiera (Cotizaciones)</h4>
+                    <div id="evidence-gallery" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                        <span style="color: #888; font-size: 0.85em;">Selecciona un proyecto para ver sus archivos de
+                            evidencia.</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row" style="margin-top: 15px; flex-wrap: wrap; gap: 10px;">
+                    <button class="primary-btn" onclick="showVersions()"
+                        style="background: #555; border: 1px solid #777;">
+                        📜 Historial / Versiones
+                    </button>
+                    <button class="primary-btn" onclick="generateModule('full_plan')"
+                        style="background: linear-gradient(90deg, #27ae60, #2ecc71);">
+                        🔄 Regenerar Plan Completo
+                    </button>
+                    <button class="primary-btn" onclick="openTool('/static/adn-estrategia.html')"
+                        style="background: #e11d48; border: 1px solid #be123c;">
+                        🆔 ADN y Estrategia
+                    </button>
+                    <button class="primary-btn" onclick="openFinancialModule()" style="background: #3498db;">
+                        📈 Corrida Financiera (React App)
+                    </button>
+                    <button class="primary-btn" onclick="openTool('/static/equipo-visual.html')"
+                        style="background: #8e44ad;">
+                        👥 Equipo (Constelación)
+                    </button>
+                    <button class="primary-btn" onclick="openTool('/static/radar-mercado.html')"
+                        style="background: linear-gradient(90deg, #38bdf8, #0ea5e9);">
+                        🎯 Radar de Mercado
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/geo-segmentador.html', '_blank')"
+                        style="background: linear-gradient(90deg, #f97316, #fb923c);">
+                        🗺️ Geo-Segmentador
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/buyer-persona.html', '_blank')"
+                        style="background: linear-gradient(90deg, #ec4899, #f472b6);">
+                        🎯 Buyer Persona
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/mapa-empatia.html', '_blank')"
+                        style="background: linear-gradient(90deg, #6366f1, #818cf8);">
+                        🧠 Mapa de Empatía
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/customer-journey.html', '_blank')"
+                        style="background: linear-gradient(90deg, #22c55e, #4ade80);">
+                        🛤️ Customer Journey
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/foda-came.html', '_blank')"
+                        style="background: linear-gradient(90deg, #fbbf24, #f97316);">
+                        📊 FODA / CAME
+                    </button>
+                    <button class="primary-btn" onclick="openTool('/static/bom-builder.html')"
+                        style="background: linear-gradient(90deg, #f59e0b, #d97706);">
+                        🧱 BOM Builder (Costos)
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/denue-competidores.html', '_blank')"
+                        style="background: linear-gradient(90deg, #8b5cf6, #a78bfa);">
+                        🏢 DENUE Competidores
+                    </button>
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/tabla-salarios.html', '_blank')"
+                        style="background: linear-gradient(90deg, #f59e0b, #fbbf24);">
+                        💰 Tabla Salarios
+                    </button>
+                    </button>
+                    <button class="primary-btn" onclick="window.open('/static/ecosistema.html', '_blank')"
+                        style="background: linear-gradient(90deg, #a855f7, #c084fc);">
+                        🌌 Ecosistema (Constelación)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Strategic Suite Agents -->
+            <div class="card">
+                <h3>🧠 Suite de Agentes Estratégicos</h3>
+                <p>Selecciona el módulo que deseas generar con inteligencia artificial.</p>
+
+                <div style="margin-bottom: 15px;">
+                    <button class="primary-btn"
+                        style="width:100%; background: linear-gradient(90deg, #f39c12, #e74c3c); font-size: 1.1em;"
+                        onclick="generateModule('full_plan')">📄 Generar Plan Completo (Formato Cositas)</button>
+                </div>
+
+                <p style="font-size: 0.85em; color: #888;">O genera módulos individuales:</p>
+                <div class="row">
+                    <button class="primary-btn" onclick="generateModule('delta')">Modelo Delta (MIT)</button>
+                    <button class="primary-btn" onclick="generateModule('persona')">Buyer Persona</button>
+                    <button class="primary-btn" onclick="generateModule('flower')">Flor de Servicios</button>
+                </div>
+            </div>
+
             <section id="input-section" class="card">
-                <h2>1. Datos del Negocio</h2>
+                <h2>1. Definición del Negocio</h2>
                 <form id="business-form">
                     <div class="form-group">
                         <label for="name">Nombre del Negocio</label>
@@ -102,6 +312,13 @@
         </main>
     </div>
 
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
     <script src="js/app.js"></script>
 </body>
 

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADN del Negocio - AI Business Plan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #f43f5e, #fda4af);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #f43f5e, #fb7185);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(30, 41, 59, 0.5);
+            border-right: 1px solid #334155;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(244, 63, 94, 0.1);
+            color: #f43f5e;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .panel {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #475569;
+            color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-size: 0.9em;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #f43f5e;
+        }
+
+        /* Logo Upload */
+        .logo-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            background: #0f172a;
+            border: 2px dashed #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .logo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Objectives Board */
+        .objectives-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .obj-column {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #334155;
+            min-height: 400px;
+        }
+
+        .obj-header {
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .obj-header.short {
+            color: #facc15;
+        }
+
+        .obj-header.medium {
+            color: #f97316;
+        }
+
+        .obj-header.long {
+            color: #3b82f6;
+        }
+
+        .obj-item {
+            background: #1e293b;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 3px solid;
+            font-size: 0.9em;
+            position: relative;
+        }
+
+        .obj-item.short {
+            border-left-color: #facc15;
+        }
+
+        .obj-item.medium {
+            border-left-color: #f97316;
+        }
+
+        .obj-item.long {
+            border-left-color: #3b82f6;
+        }
+
+        .obj-item .delete {
+            position: absolute;
+            right: 5px;
+            top: 5px;
+            cursor: pointer;
+            opacity: 0;
+            color: #ef4444;
+        }
+
+        .obj-item:hover .delete {
+            opacity: 1;
+        }
+
+        .add-obj-btn {
+            width: 100%;
+            padding: 8px;
+            background: transparent;
+            border: 1px dashed #475569;
+            color: #64748b;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .add-obj-btn:hover {
+            border-color: white;
+            color: white;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader" id="loader">
+        <div style="font-size: 2em; margin-bottom: 20px;">🤖</div>
+        <div id="loader-text">Generando Identidad con IA...</div>
+    </div>
+
+    <div class="header">
+        <div>
+            <h1>🆔 ADN del Negocio</h1>
+            <span style="font-size: 0.8em; color: #64748b;" id="project-header">Cargando proyecto...</span>
+        </div>
+        <div class="header-actions">
+            <!-- <button class="btn btn-secondary" onclick="generateAI()">✨ Generar Faltantes</button> -->
+            <button class="btn btn-primary" onclick="saveData()">💾 Guardar Cambios</button>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="nav-item active" onclick="showPanel('identity', this)">
+                <span>🎭</span> Identidad Corporativa
+            </div>
+            <div class="nav-item" onclick="showPanel('objectives', this)">
+                <span>🎯</span> Objetivos Estratégicos
+            </div>
+        </div>
+
+        <div class="content-area">
+
+            <!-- Identity Panel -->
+            <div id="identity" class="panel active">
+                <div class="card">
+                    <div class="card-header">
+                        <span>Marca y Logotipo</span>
+                    </div>
+                    <div style="display:flex; gap: 20px; align-items:flex-start;">
+                        <div>
+                            <div class="logo-placeholder" onclick="promptLogo()">
+                                <img id="logo-img" src="" style="display:none;">
+                                <span id="logo-text">📷 Subir</span>
+                            </div>
+                        </div>
+                        <div style="flex:1;">
+                            <div class="form-group">
+                                <label>Eslogan / Lema</label>
+                                <input type="text" class="form-input" id="slogan"
+                                    placeholder="Ej. 'Café que despierta tus ideas'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span>Pilares Filosóficos</span>
+                        <button class="btn btn-secondary" style="font-size:0.7em; padding:4px 8px;"
+                            onclick="generateAI('identity')">✨ Autocompletar</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Misión (¿Por qué existimos?)</label>
+                        <textarea id="mission" class="form-textarea" placeholder="Nuestra misión es..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Visión (¿A dónde vamos en 5-10 años?)</label>
+                        <textarea id="vision" class="form-textarea" placeholder="Ser reconocidos como..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Valores (¿En qué creemos?)</label>
+                        <textarea id="core_values" class="form-textarea"
+                            placeholder="- Calidad\n- Integridad\n- Innovación"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Objectives Panel -->
+            <div id="objectives" class="panel">
+                <div class="card">
+                    <div class="card-header">
+                        <span>Mapa de Objetivos</span>
+                        <span style="font-size:0.8em; color:#64748b;">Define metas claras para cada etapa.</span>
+                    </div>
+
+                    <div class="objectives-board">
+                        <div class="obj-column">
+                            <div class="obj-header short">Corto Plazo (0-6m)</div>
+                            <div id="list-short"></div>
+                            <button class="add-obj-btn" onclick="addObjective('short')">+ Añadir</button>
+                        </div>
+                        <div class="obj-column">
+                            <div class="obj-header medium">Mediano Plazo (6-18m)</div>
+                            <div id="list-medium"></div>
+                            <button class="add-obj-btn" onclick="addObjective('medium')">+ Añadir</button>
+                        </div>
+                        <div class="obj-column">
+                            <div class="obj-header long">Largo Plazo (18m+)</div>
+                            <div id="list-long"></div>
+                            <button class="add-obj-btn" onclick="addObjective('long')">+ Añadir</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentProject = null;
+        let objectivesData = { short: [], medium: [], long: [] };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProject();
+        });
+
+        function showPanel(id, el) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        async function loadProject() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id');
+            if (!projectId) return alert("No project ID");
+
+            try {
+                const res = await fetch(`/api/projects/detail/${projectId}`);
+                if (!res.ok) throw new Error("Error loading project");
+                currentProject = await res.json();
+
+                document.getElementById('project-header').textContent = currentProject.name;
+
+                // Populate Identity
+                document.getElementById('slogan').value = currentProject.slogan || '';
+                document.getElementById('mission').value = currentProject.mission || '';
+                document.getElementById('vision').value = currentProject.vision || '';
+                document.getElementById('core_values').value = currentProject.core_values || '';
+
+                if (currentProject.logo_url) {
+                    const img = document.getElementById('logo-img');
+                    img.src = currentProject.logo_url;
+                    img.style.display = 'block';
+                    document.getElementById('logo-text').style.display = 'none';
+                }
+
+                // Populate Objectives
+                if (currentProject.objectives) {
+                    try {
+                        objectivesData = JSON.parse(currentProject.objectives);
+                    } catch (e) {
+                        console.error("Error parsing objectives JSON", e);
+                        objectivesData = { short: [], medium: [], long: [] };
+                    }
+                }
+                renderObjectives();
+
+            } catch (e) {
+                console.error(e);
+                alert("Error cargando datos del proyecto");
+            }
+        }
+
+        function renderObjectives() {
+            ['short', 'medium', 'long'].forEach(type => {
+                const container = document.getElementById(`list-${type}`);
+                container.innerHTML = '';
+                objectivesData[type].forEach((text, index) => {
+                    const div = document.createElement('div');
+                    div.className = `obj-item ${type}`;
+                    div.innerHTML = `
+                        ${text}
+                        <span class="delete" onclick="removeObjective('${type}', ${index})">×</span>
+                    `;
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        function addObjective(type) {
+            const text = prompt("Nuevo Objetivo:");
+            if (text) {
+                if (!objectivesData[type]) objectivesData[type] = [];
+                objectivesData[type].push(text);
+                renderObjectives();
+            }
+        }
+
+        function removeObjective(type, index) {
+            objectivesData[type].splice(index, 1);
+            renderObjectives();
+        }
+
+        function promptLogo() {
+            const url = prompt("Ingresa la URL de tu logotipo (o déjalo vacío para usar uno genérico):", currentProject.logo_url || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png");
+            if (url) {
+                document.getElementById('logo-img').src = url;
+                document.getElementById('logo-img').style.display = 'block';
+                document.getElementById('logo-text').style.display = 'none';
+            }
+        }
+
+        async function saveData() {
+            if (!currentProject) return;
+
+            const payload = {
+                mission: document.getElementById('mission').value,
+                vision: document.getElementById('vision').value,
+                core_values: document.getElementById('core_values').value,
+                slogan: document.getElementById('slogan').value,
+                logo_url: document.getElementById('logo-img').src,
+                objectives: JSON.stringify(objectivesData)
+            };
+
+            try {
+                const res = await fetch(`/api/projects/${currentProject.id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) alert("✅ Cambios guardados en el ADN del negocio.");
+                else alert("❌ Error al guardar.");
+            } catch (e) {
+                console.error(e);
+                alert("Error de conexión");
+            }
+        }
+
+        async function generateAI(mode) {
+            const loader = document.getElementById('loader');
+            loader.style.display = 'flex';
+
+            // Simulation of AI generation for demo or call real endpoint
+            // To implement real AI: create new endpoint or use generic text gen
+            try {
+                // For now, simple client-side simulation or text insertion if empty
+                setTimeout(() => {
+                    if (mode === 'identity') {
+                        if (!document.getElementById('mission').value)
+                            document.getElementById('mission').value = "Proveer soluciones innovadoras que transformen la vida de nuestros clientes.";
+                        if (!document.getElementById('vision').value)
+                            document.getElementById('vision').value = "Ser líder mundial en nuestro sector para 2030.";
+                        if (!document.getElementById('core_values').value)
+                            document.getElementById('core_values').value = "- Pasión\n- Excelencia\n- Compromiso social";
+                    }
+                    loader.style.display = 'none';
+                    alert("✨ Sugerencias generadas (Modo Demo)");
+                }, 1500);
+            } catch (e) {
+                loader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

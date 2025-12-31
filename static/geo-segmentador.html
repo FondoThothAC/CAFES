@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geo-Segmentador INEGI - AI Business Plan Generator</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #ecf0f1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.3em;
+            background: linear-gradient(90deg, #f97316, #fb923c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75em;
+            color: #64748b;
+        }
+
+        .header .status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        .header .status.error .dot {
+            background: #ef4444;
+        }
+
+        .header .status.loading .dot {
+            background: #f59e0b;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .back-btn {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.85em;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            height: calc(100vh - 56px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 340px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Filter Controls */
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.8em;
+            margin-bottom: 6px;
+        }
+
+        .filter-group input[type="range"] {
+            width: 100%;
+            accent-color: #f97316;
+        }
+
+        .range-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7em;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .range-value {
+            color: #f97316;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        /* Toggle buttons */
+        .toggle-group {
+            display: flex;
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 3px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 6px;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.75em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: #334155;
+            color: white;
+        }
+
+        /* Switch */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: #0f172a;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .switch-row:hover {
+            background: #1e293b;
+        }
+
+        .switch-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .switch-label .icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e293b;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .switch-label .text {
+            font-size: 0.85em;
+            color: #e2e8f0;
+        }
+
+        .switch-label .subtext {
+            font-size: 0.65em;
+            color: #64748b;
+        }
+
+        .switch {
+            width: 38px;
+            height: 20px;
+            background: #334155;
+            border-radius: 10px;
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .switch.active {
+            background: #f97316;
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: left 0.2s;
+        }
+
+        .switch.active::after {
+            left: 20px;
+        }
+
+        /* Category accordion */
+        .category {
+            background: #0f172a;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .category-header {
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.85em;
+            color: #e2e8f0;
+        }
+
+        .category-header:hover {
+            background: #1e293b;
+        }
+
+        .category-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .category.open .category-content {
+            max-height: 500px;
+        }
+
+        .category-content .switch-row {
+            margin: 0;
+            border-radius: 0;
+        }
+
+        /* Results Box */
+        .results-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: auto;
+        }
+
+        .results-box .label {
+            font-size: 0.65em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: monospace;
+        }
+
+        .results-box .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: white;
+            margin: 4px 0;
+        }
+
+        .results-box .subvalue {
+            font-size: 0.75em;
+            color: #64748b;
+        }
+
+        .progress-bar {
+            height: 5px;
+            background: #334155;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f97316, #fb923c);
+            transition: width 0.5s;
+        }
+
+        /* Capture Tools */
+        .capture-tools {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .capture-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .capture-btn.primary {
+            background: linear-gradient(90deg, #f97316, #fb923c);
+            color: white;
+        }
+
+        .capture-btn.secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .capture-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* Map Area */
+        .map-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Map Overlays */
+        .map-coords {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 0.7em;
+            color: #94a3b8;
+            font-family: monospace;
+            z-index: 1000;
+        }
+
+        /* INEGI Data Panel */
+        .inegi-panel {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            z-index: 1000;
+            max-width: 280px;
+            font-size: 0.75em;
+        }
+
+        .inegi-panel h4 {
+            color: #f97316;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .inegi-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .inegi-stat:last-child {
+            border-bottom: none;
+        }
+
+        .inegi-stat .label {
+            color: #94a3b8;
+        }
+
+        .inegi-stat .value {
+            color: #e2e8f0;
+            font-family: monospace;
+        }
+
+        /* Legend */
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            right: 10px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            z-index: 1000;
+        }
+
+        .map-legend h4 {
+            font-size: 0.75em;
+            color: #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7em;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        /* Capture overlay */
+        .capture-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .capture-overlay.visible {
+            display: flex;
+        }
+
+        .capture-preview {
+            max-width: 80%;
+            max-height: 60%;
+            border: 3px solid #f97316;
+            border-radius: 10px;
+        }
+
+        .capture-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .capture-actions button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .capture-actions .save {
+            background: #22c55e;
+            color: white;
+        }
+
+        .capture-actions .cancel {
+            background: #64748b;
+            color: white;
+        }
+
+        /* Tooltip */
+        .block-tooltip {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            min-width: 200px;
+            z-index: 2000;
+            display: none;
+        }
+
+        .block-tooltip.visible {
+            display: block;
+        }
+
+        .block-tooltip h4 {
+            font-size: 0.85em;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .block-tooltip .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            margin-bottom: 4px;
+        }
+
+        .block-tooltip .stat-row .label {
+            color: #64748b;
+        }
+
+        .block-tooltip .stat-row .value {
+            color: #e2e8f0;
+            font-family: monospace;
+        }
+
+        .block-tooltip .stat-row .value.highlight {
+            color: #f97316;
+            font-weight: bold;
+        }
+
+        /* Loading indicator */
+        .loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1500;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #334155;
+            border-top-color: #f97316;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>🗺️ Geo-Segmentador INEGI</h1>
+            <div class="status" id="api-status">
+                <span class="dot"></span>
+                <span id="status-text">Conectando con INEGI...</span>
+            </div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <span id="project-name" style="color: #f97316; font-size: 0.85em;">Cargando...</span>
+            <a href="/" class="back-btn">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar Filters -->
+        <div class="sidebar">
+            <!-- Geographic Selection -->
+            <div class="section-title">📍 Zona Geográfica</div>
+            <div class="filter-group">
+                <select id="geo-select"
+                    style="width: 100%; padding: 8px; background: #0f172a; color: white; border: 1px solid #334155; border-radius: 5px;"
+                    onchange="changeGeo()">
+                    <option value="2603000">Hermosillo, SON</option>
+                    <option value="2601800">Cajeme (Cd. Obregón), SON</option>
+                    <option value="2604300">Nogales, SON</option>
+                    <option value="2602900">Guaymas, SON</option>
+                    <option value="2604200">Navojoa, SON</option>
+                    <option value="2600">Todo Sonora</option>
+                </select>
+            </div>
+
+            <div class="section-title">👥 Perfil Demográfico</div>
+
+            <div class="filter-group">
+                <label>Rango de Edad: <span class="range-value" id="age-display">18 - 35 años</span></label>
+                <input type="range" id="age-min" min="0" max="60" value="18" oninput="updateFilters()">
+                <input type="range" id="age-max" min="15" max="65" value="35" oninput="updateFilters()">
+                <div class="range-display">
+                    <span>0 años</span>
+                    <span>65+ años</span>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Género</label>
+                <div class="toggle-group">
+                    <button class="toggle-btn active" data-value="all" onclick="setGender('all')">Todos</button>
+                    <button class="toggle-btn" data-value="male" onclick="setGender('male')">Hombres</button>
+                    <button class="toggle-btn" data-value="female" onclick="setGender('female')">Mujeres</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Categories from INEGI -->
+            <div class="section-title" style="margin-top: 15px;">📊 Filtros INEGI</div>
+            <div id="inegi-filters">
+                <!-- Categories will be loaded dynamically -->
+            </div>
+
+            <!-- Quick Filters -->
+            <div class="section-title" style="margin-top: 15px;">⚡ Filtros Rápidos</div>
+
+            <div class="switch-row" onclick="toggleFilter('smartphone')">
+                <div class="switch-label">
+                    <div class="icon">📱</div>
+                    <div>
+                        <div class="text">Con Smartphone</div>
+                        <div class="subtext">Hogares con celular</div>
+                    </div>
+                </div>
+                <div class="switch active" id="switch-smartphone"></div>
+            </div>
+
+            <div class="switch-row" onclick="toggleFilter('internet')">
+                <div class="switch-label">
+                    <div class="icon">🌐</div>
+                    <div>
+                        <div class="text">Con Internet</div>
+                        <div class="subtext">Hogares conectados</div>
+                    </div>
+                </div>
+                <div class="switch" id="switch-internet"></div>
+            </div>
+
+            <div class="switch-row" onclick="toggleFilter('employed')">
+                <div class="switch-label">
+                    <div class="icon">💼</div>
+                    <div>
+                        <div class="text">Económ. Activo</div>
+                        <div class="subtext">PEA Ocupada</div>
+                    </div>
+                </div>
+                <div class="switch" id="switch-employed"></div>
+            </div>
+
+            <div class="switch-row" onclick="toggleFilter('banked')">
+                <div class="switch-label">
+                    <div class="icon">🏦</div>
+                    <div>
+                        <div class="text">Con Seguro Salud</div>
+                        <div class="subtext">Acceso a servicios</div>
+                    </div>
+                </div>
+                <div class="switch" id="switch-banked"></div>
+            </div>
+
+            <div class="switch-row" onclick="toggleFilter('education')">
+                <div class="switch-label">
+                    <div class="icon">🎓</div>
+                    <div>
+                        <div class="text">Educación Superior</div>
+                        <div class="subtext">Universidad+</div>
+                    </div>
+                </div>
+                <div class="switch" id="switch-education"></div>
+            </div>
+
+            <!-- Results -->
+            <div class="results-box" style="margin-top: 20px;">
+                <div class="label">CLIENTES POTENCIALES</div>
+                <div class="value" id="total-results">0</div>
+                <div class="subvalue" id="results-subtext">Calculando...</div>
+                <div class="progress-bar">
+                    <div class="fill" id="results-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Capture Tools -->
+            <div class="capture-tools">
+                <button class="capture-btn primary" onclick="captureMap()">
+                    📸 Capturar Mapa
+                </button>
+                <button class="capture-btn secondary" onclick="captureFullPage()">
+                    📋 Captura Completa
+                </button>
+            </div>
+        </div>
+
+        <!-- Map Area -->
+        <div class="map-container" id="map-container">
+            <div id="map"></div>
+            <div class="map-coords" id="coords">LAT: 29.0729 | LNG: -110.9559</div>
+
+            <div class="inegi-panel" id="inegi-panel">
+                <h4>📊 Datos INEGI Oficial</h4>
+                <div id="inegi-stats">
+                    <div style="color: #64748b; font-size: 0.9em;">Cargando datos...</div>
+                </div>
+            </div>
+
+            <div class="map-legend">
+                <h4>Densidad de Mercado</h4>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #ef4444;"></div> Alta (Hotspot)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #22c55e;"></div> Media
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: #3b82f6;"></div> Baja
+                </div>
+            </div>
+
+            <div class="loading-indicator" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <div style="color: #f97316; font-size: 0.85em;">Cargando datos INEGI...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capture Overlay -->
+    <div class="capture-overlay" id="capture-overlay">
+        <h2 style="color: white;">📸 Vista Previa de Captura</h2>
+        <img class="capture-preview" id="capture-preview" src="" alt="Preview">
+        <div class="capture-actions">
+            <button class="save" onclick="saveEvidence()">💾 Guardar como Evidencia</button>
+            <button class="cancel" onclick="downloadCapture()">⬇️ Descargar</button>
+            <button class="cancel" onclick="closeCaptureOverlay()">✕ Cancelar</button>
+        </div>
+    </div>
+
+    <div class="block-tooltip" id="tooltip"></div>
+
+    <script>
+        // Configuration
+        const API_BASE = '';
+        let currentGeoCode = '2603000';
+        let inegiData = null;
+        let capturedImageData = null;
+
+        // Filters state
+        const filters = {
+            ageMin: 18,
+            ageMax: 35,
+            gender: 'all',
+            smartphone: true,
+            internet: false,
+            employed: false,
+            banked: false,
+            education: false
+        };
+
+        // Map data
+        let blocks = [];
+        let heatLayer = null;
+
+        // Initialize map
+        const map = L.map('map').setView([29.072967, -110.955918], 13);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO | Datos: INEGI',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Initialize
+        async function init() {
+            setStatus('loading', 'Conectando con INEGI...');
+            await loadInegiData();
+            loadProjectInfo();
+        }
+
+        async function loadInegiData() {
+            try {
+                document.getElementById('loading').style.display = 'block';
+
+                // Fetch real INEGI data
+                const response = await fetch(`${API_BASE}/api/inegi/demographics/${currentGeoCode}`);
+                if (response.ok) {
+                    inegiData = await response.json();
+                    setStatus('connected', `INEGI API: ${currentGeoCode}`);
+                    renderInegiStats();
+                    generateBlocksFromInegi();
+                } else {
+                    throw new Error('API error');
+                }
+            } catch (error) {
+                console.error('INEGI API error:', error);
+                setStatus('error', 'Error API INEGI - Usando simulación');
+                generateSimulatedBlocks();
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function setStatus(type, text) {
+            const statusEl = document.getElementById('api-status');
+            const textEl = document.getElementById('status-text');
+            statusEl.className = `status ${type === 'error' ? 'error' : type === 'loading' ? 'loading' : ''}`;
+            textEl.textContent = text;
+        }
+
+        function renderInegiStats() {
+            const container = document.getElementById('inegi-stats');
+
+            if (!inegiData || Object.keys(inegiData.poblacion).length === 0) {
+                container.innerHTML = '<div style="color: #f59e0b;">Datos no disponibles para esta zona</div>';
+                return;
+            }
+
+            let html = '';
+
+            // Population stats
+            if (inegiData.poblacion.poblacion_total) {
+                html += `<div class="inegi-stat"><span class="label">Población Total:</span><span class="value">${formatNumber(inegiData.poblacion.poblacion_total.value)}</span></div>`;
+            }
+            if (inegiData.poblacion.poblacion_masculina) {
+                html += `<div class="inegi-stat"><span class="label">Hombres:</span><span class="value">${formatNumber(inegiData.poblacion.poblacion_masculina.value)}</span></div>`;
+            }
+            if (inegiData.poblacion.poblacion_femenina) {
+                html += `<div class="inegi-stat"><span class="label">Mujeres:</span><span class="value">${formatNumber(inegiData.poblacion.poblacion_femenina.value)}</span></div>`;
+            }
+
+            // Technology
+            if (inegiData.tecnologia.hogares_celular) {
+                html += `<div class="inegi-stat"><span class="label">📱 Hogares c/celular:</span><span class="value">${formatNumber(inegiData.tecnologia.hogares_celular.value)}</span></div>`;
+            }
+            if (inegiData.tecnologia.hogares_internet) {
+                html += `<div class="inegi-stat"><span class="label">🌐 Hogares c/internet:</span><span class="value">${formatNumber(inegiData.tecnologia.hogares_internet.value)}</span></div>`;
+            }
+
+            // Employment
+            if (inegiData.empleo.pea_ocupada) {
+                html += `<div class="inegi-stat"><span class="label">💼 PEA Ocupada:</span><span class="value">${formatNumber(inegiData.empleo.pea_ocupada.value)}</span></div>`;
+            }
+
+            container.innerHTML = html || '<div style="color: #64748b;">Sin datos disponibles</div>';
+        }
+
+        function formatNumber(num) {
+            if (!num) return 'N/A';
+            return Number(num).toLocaleString('es-MX');
+        }
+
+        function generateBlocksFromInegi() {
+            // Get base population from INEGI
+            const baseTotal = inegiData?.poblacion?.poblacion_total?.value || 900000;
+            const baseMale = inegiData?.poblacion?.poblacion_masculina?.value || 440000;
+            const baseCellphone = inegiData?.tecnologia?.hogares_celular?.value || 280000;
+            const baseInternet = inegiData?.tecnologia?.hogares_internet?.value || 220000;
+            const baseEmployed = inegiData?.empleo?.pea_ocupada?.value || 380000;
+
+            // Get center coords based on geo
+            const centers = {
+                '2603000': { lat: 29.072967, lng: -110.955918, name: 'Hermosillo' },
+                '2601800': { lat: 27.4914, lng: -109.9295, name: 'Cd. Obregón' },
+                '2604300': { lat: 31.3084, lng: -110.9423, name: 'Nogales' },
+                '2602900': { lat: 27.9178, lng: -110.8983, name: 'Guaymas' },
+                '2604200': { lat: 27.0631, lng: -109.4441, name: 'Navojoa' },
+                '2600': { lat: 29.0729, lng: -110.9559, name: 'Sonora' }
+            };
+
+            const center = centers[currentGeoCode] || centers['2603000'];
+            map.setView([center.lat, center.lng], currentGeoCode === '2600' ? 7 : 13);
+
+            blocks = [];
+            const numBlocks = 80;
+
+            for (let i = 0; i < numBlocks; i++) {
+                const spread = currentGeoCode === '2600' ? 0.5 : 0.03;
+                const offsetLat = (Math.random() - 0.5) * spread;
+                const offsetLng = (Math.random() - 0.5) * spread;
+
+                // Distribute population across blocks with some variance
+                const blockPop = Math.floor((baseTotal / numBlocks) * (0.5 + Math.random()));
+                const maleRatio = baseMale / baseTotal;
+                const cellRatio = baseCellphone / (baseTotal * 0.3); // ~households
+                const internetRatio = baseInternet / (baseTotal * 0.3);
+                const employedRatio = baseEmployed / baseTotal;
+
+                blocks.push({
+                    id: `AGEB-${currentGeoCode}-${String(i).padStart(3, '0')}`,
+                    lat: center.lat + offsetLat,
+                    lng: center.lng + offsetLng,
+                    demographics: {
+                        total: blockPop,
+                        youth_15_29: Math.floor(blockPop * (0.2 + Math.random() * 0.1)),
+                        youth_30_59: Math.floor(blockPop * (0.3 + Math.random() * 0.15)),
+                        male_ratio: maleRatio + (Math.random() - 0.5) * 0.1,
+                        smartphone_rate: Math.min(1, cellRatio * (0.8 + Math.random() * 0.4)),
+                        internet_rate: Math.min(1, internetRatio * (0.7 + Math.random() * 0.5)),
+                        employed_rate: employedRatio * (0.7 + Math.random() * 0.5),
+                        health_rate: 0.6 + Math.random() * 0.3,
+                        education_rate: 0.1 + Math.random() * 0.25,
+                        nse: Math.random() > 0.6 ? 'C+' : (Math.random() > 0.4 ? 'D+' : 'D')
+                    }
+                });
+            }
+
+            updateHeatmap();
+        }
+
+        function generateSimulatedBlocks() {
+            // Fallback simulation
+            const base = { lat: 29.072967, lng: -110.955918 };
+            blocks = [];
+
+            for (let i = 0; i < 60; i++) {
+                const totalPop = Math.floor(Math.random() * 300) + 100;
+                blocks.push({
+                    id: `SIM-${String(i).padStart(3, '0')}`,
+                    lat: base.lat + (Math.random() - 0.5) * 0.03,
+                    lng: base.lng + (Math.random() - 0.5) * 0.03,
+                    demographics: {
+                        total: totalPop,
+                        youth_15_29: Math.floor(totalPop * 0.25),
+                        youth_30_59: Math.floor(totalPop * 0.35),
+                        male_ratio: 0.48,
+                        smartphone_rate: 0.85,
+                        internet_rate: 0.6,
+                        employed_rate: 0.55,
+                        health_rate: 0.7,
+                        education_rate: 0.15,
+                        nse: 'D+'
+                    }
+                });
+            }
+
+            updateHeatmap();
+        }
+
+        function calculateTargetPop(block) {
+            let target = block.demographics.total;
+
+            // Age filter (simplified)
+            if (filters.ageMin >= 15 && filters.ageMax <= 35) {
+                target = block.demographics.youth_15_29;
+            } else if (filters.ageMin >= 30 && filters.ageMax <= 60) {
+                target = block.demographics.youth_30_59;
+            } else {
+                target = block.demographics.youth_15_29 + block.demographics.youth_30_59 * 0.5;
+            }
+
+            // Gender
+            if (filters.gender === 'male') target *= block.demographics.male_ratio;
+            if (filters.gender === 'female') target *= (1 - block.demographics.male_ratio);
+
+            // Technology/Economic filters
+            if (filters.smartphone) target *= block.demographics.smartphone_rate;
+            if (filters.internet) target *= block.demographics.internet_rate;
+            if (filters.employed) target *= block.demographics.employed_rate;
+            if (filters.banked) target *= block.demographics.health_rate;
+            if (filters.education) target *= block.demographics.education_rate;
+
+            return Math.floor(target);
+        }
+
+        function updateHeatmap() {
+            const heatData = blocks.map(block => {
+                const target = calculateTargetPop(block);
+                block.targetPop = target;
+                return [block.lat, block.lng, target / 50];
+            });
+
+            if (heatLayer) map.removeLayer(heatLayer);
+
+            heatLayer = L.heatLayer(heatData, {
+                radius: 30,
+                blur: 20,
+                maxZoom: 17,
+                gradient: { 0.2: '#3b82f6', 0.4: '#22c55e', 0.6: '#eab308', 0.8: '#f97316', 1.0: '#ef4444' }
+            }).addTo(map);
+
+            // Update results
+            const total = blocks.reduce((sum, b) => sum + b.targetPop, 0);
+            document.getElementById('total-results').textContent = total.toLocaleString();
+
+            const maxPossible = blocks.reduce((sum, b) => sum + b.demographics.total, 0);
+            const percentage = ((total / maxPossible) * 100).toFixed(1);
+            document.getElementById('results-subtext').textContent = `${percentage}% del mercado total`;
+            document.getElementById('results-fill').style.width = `${Math.min(percentage, 100)}%`;
+        }
+
+        function updateFilters() {
+            filters.ageMin = parseInt(document.getElementById('age-min').value);
+            filters.ageMax = parseInt(document.getElementById('age-max').value);
+            if (filters.ageMin > filters.ageMax) {
+                document.getElementById('age-min').value = filters.ageMax;
+                filters.ageMin = filters.ageMax;
+            }
+            document.getElementById('age-display').textContent = `${filters.ageMin} - ${filters.ageMax} años`;
+            updateHeatmap();
+        }
+
+        function setGender(value) {
+            filters.gender = value;
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.value === value);
+            });
+            updateHeatmap();
+        }
+
+        function toggleFilter(key) {
+            filters[key] = !filters[key];
+            const el = document.getElementById(`switch-${key}`);
+            if (el) el.classList.toggle('active', filters[key]);
+            updateHeatmap();
+        }
+
+        async function changeGeo() {
+            currentGeoCode = document.getElementById('geo-select').value;
+            await loadInegiData();
+        }
+
+        // Capture functions
+        async function captureMap() {
+            const mapContainer = document.getElementById('map-container');
+            try {
+                const canvas = await html2canvas(mapContainer, { useCORS: true });
+                capturedImageData = canvas.toDataURL('image/png');
+                document.getElementById('capture-preview').src = capturedImageData;
+                document.getElementById('capture-overlay').classList.add('visible');
+            } catch (e) {
+                alert('Error al capturar: ' + e.message);
+            }
+        }
+
+        async function captureFullPage() {
+            try {
+                const canvas = await html2canvas(document.body, { useCORS: true });
+                capturedImageData = canvas.toDataURL('image/png');
+                document.getElementById('capture-preview').src = capturedImageData;
+                document.getElementById('capture-overlay').classList.add('visible');
+            } catch (e) {
+                alert('Error al capturar: ' + e.message);
+            }
+        }
+
+        async function saveEvidence() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id') || 1;
+
+            try {
+                const response = await fetch('/api/evidence/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        project_id: parseInt(projectId),
+                        evidence_type: 'geo_segmentation',
+                        image_data: capturedImageData,
+                        description: `Mapa de segmentación - ${document.getElementById('geo-select').selectedOptions[0].text}`
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(`✅ Evidencia guardada!\nArchivo: ${result.filename}`);
+                    closeCaptureOverlay();
+                } else {
+                    throw new Error('Error al guardar');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        function downloadCapture() {
+            const link = document.createElement('a');
+            link.download = `geo_segmentation_${currentGeoCode}_${Date.now()}.png`;
+            link.href = capturedImageData;
+            link.click();
+            closeCaptureOverlay();
+        }
+
+        function closeCaptureOverlay() {
+            document.getElementById('capture-overlay').classList.remove('visible');
+            capturedImageData = null;
+        }
+
+        // Map interactions
+        map.on('click', function (e) {
+            let nearest = null;
+            let minDist = Infinity;
+
+            blocks.forEach(block => {
+                const dist = Math.sqrt(
+                    Math.pow(block.lat - e.latlng.lat, 2) +
+                    Math.pow(block.lng - e.latlng.lng, 2)
+                );
+                if (dist < minDist && dist < 0.005) {
+                    minDist = dist;
+                    nearest = block;
+                }
+            });
+
+            if (nearest) showTooltip(nearest, e.containerPoint);
+            else hideTooltip();
+        });
+
+        function showTooltip(block, point) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.innerHTML = `
+                <h4>📍 ${block.id}</h4>
+                <div class="stat-row"><span class="label">Población:</span><span class="value">${block.demographics.total.toLocaleString()}</span></div>
+                <div class="stat-row"><span class="label">Target:</span><span class="value highlight">${block.targetPop.toLocaleString()}</span></div>
+                <hr style="border: none; border-top: 1px solid #334155; margin: 8px 0;">
+                <div class="stat-row"><span class="label">📱 Smartphone:</span><span class="value">${(block.demographics.smartphone_rate * 100).toFixed(0)}%</span></div>
+                <div class="stat-row"><span class="label">🌐 Internet:</span><span class="value">${(block.demographics.internet_rate * 100).toFixed(0)}%</span></div>
+                <div class="stat-row"><span class="label">💼 Ocupados:</span><span class="value">${(block.demographics.employed_rate * 100).toFixed(0)}%</span></div>
+                <div class="stat-row"><span class="label">NSE:</span><span class="value">${block.demographics.nse}</span></div>
+            `;
+            tooltip.style.left = (point.x + 360) + 'px';
+            tooltip.style.top = (point.y + 56) + 'px';
+            tooltip.classList.add('visible');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('visible');
+        }
+
+        map.on('mousemove', function (e) {
+            document.getElementById('coords').textContent = `LAT: ${e.latlng.lat.toFixed(4)} | LNG: ${e.latlng.lng.toFixed(4)}`;
+        });
+
+        function loadProjectInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id');
+
+            if (projectId) {
+                fetch(`/api/projects/detail/${projectId}`)
+                    .then(res => res.json())
+                    .then(project => {
+                        document.getElementById('project-name').textContent = `📁 ${project.name}`;
+                    })
+                    .catch(() => {
+                        document.getElementById('project-name').textContent = '📁 Análisis General';
+                    });
+            } else {
+                document.getElementById('project-name').textContent = '📁 Análisis General';
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

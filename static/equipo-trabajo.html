@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipo de Trabajo - AI Business Plan</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        /* Summary Stats */
+        .team-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Team Grid */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        /* Profile Card - LinkedIn Style */
+        .profile-card {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .profile-card:hover {
+            border-color: #8b5cf6;
+            transform: translateY(-3px);
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #8b5cf630, #6366f130);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 10px;
+            border: 4px solid #1e293b;
+        }
+
+        .profile-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 5px;
+        }
+
+        .profile-name input {
+            background: transparent;
+            border: none;
+            text-align: center;
+            color: #f8fafc;
+            font-size: inherit;
+            font-weight: inherit;
+            width: 100%;
+        }
+
+        .profile-title {
+            font-size: 0.9em;
+            color: #a78bfa;
+        }
+
+        .profile-title input {
+            background: transparent;
+            border: none;
+            text-align: center;
+            color: #a78bfa;
+            font-size: inherit;
+            width: 100%;
+        }
+
+        .profile-department {
+            font-size: 0.75em;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .profile-body {
+            padding: 15px 20px;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            font-size: 0.65em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 0.85em;
+            color: #e2e8f0;
+        }
+
+        .info-value input {
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-size: inherit;
+            width: 100%;
+        }
+
+        .info-value.highlight {
+            color: #22c55e;
+            font-weight: 600;
+        }
+
+        .info-value.salary {
+            color: #fbbf24;
+        }
+
+        /* Section */
+        .profile-section {
+            margin-bottom: 15px;
+        }
+
+        .section-header {
+            font-size: 0.75em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Skills */
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .skill-tag {
+            padding: 4px 10px;
+            background: #8b5cf620;
+            border: 1px solid #8b5cf640;
+            border-radius: 12px;
+            font-size: 0.75em;
+            color: #a78bfa;
+        }
+
+        /* Functions list */
+        .functions-list {
+            font-size: 0.8em;
+        }
+
+        .function-item {
+            padding: 6px 0;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .function-item:last-child {
+            border-bottom: none;
+        }
+
+        .function-bullet {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #8b5cf6;
+        }
+
+        .function-item input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-size: inherit;
+        }
+
+        /* Hierarchy */
+        .hierarchy-info {
+            display: flex;
+            gap: 15px;
+            padding: 10px;
+            background: #0f172a;
+            border-radius: 8px;
+            font-size: 0.8em;
+        }
+
+        .hierarchy-item {
+            flex: 1;
+        }
+
+        .hierarchy-label {
+            font-size: 0.7em;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .hierarchy-value {
+            color: #e2e8f0;
+            margin-top: 2px;
+        }
+
+        /* Add button */
+        .add-member-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 2px dashed #334155;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-member-card:hover {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .add-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .add-text {
+            font-size: 0.9em;
+            color: #64748b;
+        }
+
+        /* Salary breakdown modal */
+        .salary-breakdown {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .salary-breakdown.visible {
+            display: flex;
+        }
+
+        .breakdown-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .breakdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .breakdown-header h3 {
+            color: #f8fafc;
+        }
+
+        .breakdown-close {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .breakdown-row.total {
+            border-bottom: none;
+            font-weight: bold;
+            color: #22c55e;
+            margin-top: 10px;
+        }
+
+        .breakdown-label {
+            color: #94a3b8;
+        }
+
+        .breakdown-value {
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>👥 Equipo de Trabajo</h1>
+            <span style="font-size: 0.8em; color: #64748b;">Perfiles y estructura organizacional</span>
+        </div>
+        <div class="header-actions">
+            <span id="project-name" style="color: #a78bfa; margin-right: 15px;">Cargando...</span>
+            <button class="btn btn-secondary" onclick="showSalaryTable()">💰 Tabla Salarios</button>
+            <button class="btn btn-secondary" onclick="captureTeam()">📸 Capturar</button>
+            <button class="btn btn-primary" onclick="saveTeam()">💾 Guardar</button>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Summary Stats -->
+        <div class="team-stats">
+            <div class="stat-card">
+                <div class="stat-value" style="color: #8b5cf6;" id="total-members">4</div>
+                <div class="stat-label">Total Miembros</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: #22c55e;" id="total-salary">$98,400</div>
+                <div class="stat-label">Nómina Mensual</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: #f97316;" id="total-cost">$143,664</div>
+                <div class="stat-label">Costo Total (+46%)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: #3b82f6;">3</div>
+                <div class="stat-label">Departamentos</div>
+            </div>
+        </div>
+
+        <!-- Team Grid -->
+        <div class="team-grid" id="team-grid">
+            <!-- CEO/Founder Card -->
+            <div class="profile-card" data-member-id="1">
+                <div class="profile-header">
+                    <div class="profile-avatar">👨‍💼</div>
+                    <div class="profile-name"><input value="Roberto Celis"></div>
+                    <div class="profile-title"><input value="CEO / Fundador"></div>
+                    <div class="profile-department">Dirección General</div>
+                </div>
+                <div class="profile-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">💰 Salario Base</div>
+                            <div class="info-value salary"><input value="$35,000/mes" class="salary-input"
+                                    data-base="35000"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">💼 Costo Total</div>
+                            <div class="info-value highlight" onclick="showBreakdown(35000)">$51,100/mes</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">⏰ Horario</div>
+                            <div class="info-value"><input value="Lun-Vie 9:00-18:00"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📅 Ingreso</div>
+                            <div class="info-value"><input value="Ene 2024"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">👥 Dependientes</div>
+                            <div class="info-value"><input value="3 directos"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📊 Reporta a</div>
+                            <div class="info-value"><input value="Consejo"></div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">📋 Funciones Principales</div>
+                        <div class="functions-list">
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Definir visión y estrategia">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Gestión de inversionistas">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Desarrollo de alianzas">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">🎓 Educación</div>
+                        <div class="info-value"><input value="MBA Tecnológico de Monterrey, Ing. Sistemas UNISON"></div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">💪 Competencias</div>
+                        <div class="skills-list">
+                            <span class="skill-tag">Liderazgo</span>
+                            <span class="skill-tag">Estrategia</span>
+                            <span class="skill-tag">Finanzas</span>
+                            <span class="skill-tag">Ventas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTO Card -->
+            <div class="profile-card" data-member-id="2">
+                <div class="profile-header">
+                    <div class="profile-avatar">👩‍💻</div>
+                    <div class="profile-name"><input value="Ana García"></div>
+                    <div class="profile-title"><input value="CTO / Tech Lead"></div>
+                    <div class="profile-department">Tecnología</div>
+                </div>
+                <div class="profile-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">💰 Salario Base</div>
+                            <div class="info-value salary"><input value="$28,000/mes" class="salary-input"
+                                    data-base="28000"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">💼 Costo Total</div>
+                            <div class="info-value highlight" onclick="showBreakdown(28000)">$40,880/mes</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">⏰ Horario</div>
+                            <div class="info-value"><input value="Lun-Vie 9:00-18:00"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📅 Ingreso</div>
+                            <div class="info-value"><input value="Mar 2024"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">👥 Dependientes</div>
+                            <div class="info-value"><input value="2 directos"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📊 Reporta a</div>
+                            <div class="info-value"><input value="CEO"></div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">📋 Funciones Principales</div>
+                        <div class="functions-list">
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Arquitectura de software">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Gestión de equipo dev">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Seguridad y escalabilidad">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">🎓 Educación</div>
+                        <div class="info-value"><input value="M.Sc. Computer Science, Ing. Software"></div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">💪 Competencias</div>
+                        <div class="skills-list">
+                            <span class="skill-tag">Python</span>
+                            <span class="skill-tag">Cloud AWS</span>
+                            <span class="skill-tag">DevOps</span>
+                            <span class="skill-tag">AI/ML</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marketing Card -->
+            <div class="profile-card" data-member-id="3">
+                <div class="profile-header">
+                    <div class="profile-avatar">👨‍🎨</div>
+                    <div class="profile-name"><input value="Carlos López"></div>
+                    <div class="profile-title"><input value="Head de Marketing"></div>
+                    <div class="profile-department">Marketing & Ventas</div>
+                </div>
+                <div class="profile-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">💰 Salario Base</div>
+                            <div class="info-value salary"><input value="$20,000/mes" class="salary-input"
+                                    data-base="20000"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">💼 Costo Total</div>
+                            <div class="info-value highlight" onclick="showBreakdown(20000)">$29,200/mes</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">⏰ Horario</div>
+                            <div class="info-value"><input value="Lun-Vie 9:00-18:00"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📅 Ingreso</div>
+                            <div class="info-value"><input value="Abr 2024"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">👥 Dependientes</div>
+                            <div class="info-value"><input value="1 directo"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📊 Reporta a</div>
+                            <div class="info-value"><input value="CEO"></div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">📋 Funciones Principales</div>
+                        <div class="functions-list">
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Estrategia de marketing digital">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Gestión de redes sociales">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Campañas de adquisición">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">🎓 Educación</div>
+                        <div class="info-value"><input value="Lic. Mercadotecnia, Diplomado Marketing Digital"></div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">💪 Competencias</div>
+                        <div class="skills-list">
+                            <span class="skill-tag">Meta Ads</span>
+                            <span class="skill-tag">Google Ads</span>
+                            <span class="skill-tag">SEO</span>
+                            <span class="skill-tag">Analytics</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Developer Card -->
+            <div class="profile-card" data-member-id="4">
+                <div class="profile-header">
+                    <div class="profile-avatar">👩‍🔧</div>
+                    <div class="profile-name"><input value="María Sánchez"></div>
+                    <div class="profile-title"><input value="Full Stack Developer"></div>
+                    <div class="profile-department">Tecnología</div>
+                </div>
+                <div class="profile-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">💰 Salario Base</div>
+                            <div class="info-value salary"><input value="$15,400/mes" class="salary-input"
+                                    data-base="15400"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">💼 Costo Total</div>
+                            <div class="info-value highlight" onclick="showBreakdown(15400)">$22,484/mes</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">⏰ Horario</div>
+                            <div class="info-value"><input value="Lun-Vie 9:00-18:00"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📅 Ingreso</div>
+                            <div class="info-value"><input value="Jun 2024"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">👥 Dependientes</div>
+                            <div class="info-value"><input value="0"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📊 Reporta a</div>
+                            <div class="info-value"><input value="CTO"></div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">📋 Funciones Principales</div>
+                        <div class="functions-list">
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Desarrollo frontend/backend">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Integración de APIs">
+                            </div>
+                            <div class="function-item">
+                                <div class="function-bullet"></div><input value="Testing y QA">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">🎓 Educación</div>
+                        <div class="info-value"><input value="Ing. Sistemas Computacionales UNISON"></div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">💪 Competencias</div>
+                        <div class="skills-list">
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">Node.js</span>
+                            <span class="skill-tag">PostgreSQL</span>
+                            <span class="skill-tag">Docker</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add New Member -->
+            <div class="add-member-card" onclick="addMember()">
+                <div class="add-icon">➕</div>
+                <div class="add-text">Agregar miembro</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary Breakdown Modal -->
+    <div class="salary-breakdown" id="breakdown-modal">
+        <div class="breakdown-card">
+            <div class="breakdown-header">
+                <h3>💰 Desglose de Costo Total</h3>
+                <button class="breakdown-close" onclick="closeBreakdown()">×</button>
+            </div>
+            <div id="breakdown-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadProjectInfo);
+
+        function loadProjectInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id');
+            if (projectId) {
+                fetch(`/api/projects/detail/${projectId}`)
+                    .then(res => res.json())
+                    .then(project => {
+                        document.getElementById('project-name').textContent = `📁 ${project.name}`;
+                    });
+            }
+        }
+
+        function showBreakdown(baseSalary) {
+            const imss = baseSalary * 0.10;
+            const infonavit = baseSalary * 0.05;
+            const cesantia = baseSalary * 0.0315;
+            const riesgo = baseSalary * 0.03;
+            const vacaciones = baseSalary * 0.06;
+            const aguinaldo = (baseSalary * 15) / 365; // Proporcional
+            const primaVac = vacaciones * 0.25;
+            const total = baseSalary + imss + infonavit + cesantia + riesgo + vacaciones + primaVac;
+
+            const content = document.getElementById('breakdown-content');
+            content.innerHTML = `
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Salario Base</span>
+                    <span class="breakdown-value">$${baseSalary.toLocaleString()}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">IMSS Patronal (~10%)</span>
+                    <span class="breakdown-value">$${imss.toLocaleString()}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Infonavit (5%)</span>
+                    <span class="breakdown-value">$${infonavit.toLocaleString()}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Cesantía y Vejez (3.15%)</span>
+                    <span class="breakdown-value">$${cesantia.toLocaleString()}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Riesgo de Trabajo (~3%)</span>
+                    <span class="breakdown-value">$${riesgo.toLocaleString()}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Provisión Vacaciones (6%)</span>
+                    <span class="breakdown-value">$${vacaciones.toLocaleString()}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Prima Vacacional (25%)</span>
+                    <span class="breakdown-value">$${primaVac.toLocaleString()}</span>
+                </div>
+                <div class="breakdown-row total">
+                    <span class="breakdown-label">COSTO TOTAL MENSUAL</span>
+                    <span class="breakdown-value">$${total.toLocaleString()}</span>
+                </div>
+                <div style="margin-top: 15px; font-size: 0.8em; color: #64748b;">
+                    Factor de carga social: ${((total / baseSalary - 1) * 100).toFixed(1)}%
+                </div>
+            `;
+            document.getElementById('breakdown-modal').classList.add('visible');
+        }
+
+        function closeBreakdown() {
+            document.getElementById('breakdown-modal').classList.remove('visible');
+        }
+
+        function addMember() {
+            alert('Esta función abrirá un formulario para agregar un nuevo miembro del equipo.');
+        }
+
+        function showSalaryTable() {
+            window.open('https://www.gob.mx/cms/uploads/attachment/file/1041076/Tabla_de_Salarios_M_nimos_2026.pdf', '_blank');
+        }
+
+        async function captureTeam() {
+            const canvas = await html2canvas(document.getElementById('team-grid'));
+            const link = document.createElement('a');
+            link.download = `equipo_trabajo_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function saveTeam() {
+            alert('✅ Equipo guardado!');
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

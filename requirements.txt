@@ -4,3 +4,11 @@ python-dotenv
 requests
 google-generativeai
 pydantic
+sqlmodel
+chromadb
+sentence-transformers
+python-docx
+openpyxl
+python-multipart
+passlib[bcrypt]
+python-jose[cryptography]

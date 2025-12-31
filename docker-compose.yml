@@ -10,6 +10,19 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - ALPHA_VANTAGE_API_TOKEN=${ALPHA_VANTAGE_API_TOKEN}
       # If running Ollama on the host machine, use host.docker.internal
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434/api/generate
+      - OLLAMA_BASE_URL=http://ollama:11434/api/generate
     volumes:
       - .:/app
+      - ../Planes de negocios:/app/legacy_plans
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  ollama_data:

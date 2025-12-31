@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis FODA/CAME - AI Business Plan</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #f97316, #fbbf24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #f97316, #fbbf24);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px 8px 0 0;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: #334155;
+            color: #e2e8f0;
+            border-bottom-color: #334155;
+        }
+
+        /* FODA Matrix */
+        .foda-matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .foda-quadrant {
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 280px;
+        }
+
+        .foda-quadrant.fortalezas {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+            border: 1px solid #22c55e50;
+        }
+
+        .foda-quadrant.oportunidades {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05));
+            border: 1px solid #3b82f650;
+        }
+
+        .foda-quadrant.debilidades {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(249, 115, 22, 0.05));
+            border: 1px solid #f9731650;
+        }
+
+        .foda-quadrant.amenazas {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+            border: 1px solid #ef444450;
+        }
+
+        .quadrant-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .quadrant-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .fortalezas .quadrant-icon {
+            background: #22c55e30;
+        }
+
+        .oportunidades .quadrant-icon {
+            background: #3b82f630;
+        }
+
+        .debilidades .quadrant-icon {
+            background: #f9731630;
+        }
+
+        .amenazas .quadrant-icon {
+            background: #ef444430;
+        }
+
+        .quadrant-title {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .fortalezas .quadrant-title {
+            color: #4ade80;
+        }
+
+        .oportunidades .quadrant-title {
+            color: #60a5fa;
+        }
+
+        .debilidades .quadrant-title {
+            color: #fb923c;
+        }
+
+        .amenazas .quadrant-title {
+            color: #f87171;
+        }
+
+        .quadrant-subtitle {
+            font-size: 0.7em;
+            color: #64748b;
+        }
+
+        /* Items list */
+        .foda-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .foda-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .foda-item-bullet {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .fortalezas .foda-item-bullet {
+            background: #4ade80;
+        }
+
+        .oportunidades .foda-item-bullet {
+            background: #60a5fa;
+        }
+
+        .debilidades .foda-item-bullet {
+            background: #fb923c;
+        }
+
+        .amenazas .foda-item-bullet {
+            background: #f87171;
+        }
+
+        .foda-item input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-size: 0.9em;
+        }
+
+        .foda-item input:focus {
+            outline: none;
+        }
+
+        .foda-item .remove {
+            cursor: pointer;
+            opacity: 0.5;
+            color: #94a3b8;
+        }
+
+        .foda-item .remove:hover {
+            opacity: 1;
+        }
+
+        .add-item-btn {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-top: 8px;
+        }
+
+        .add-item-btn:hover {
+            background: rgba(0, 0, 0, 0.3);
+            color: #94a3b8;
+        }
+
+        /* CAME Matrix */
+        .came-container {
+            display: none;
+        }
+
+        .came-container.active {
+            display: block;
+        }
+
+        .came-matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .came-quadrant {
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 220px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #334155;
+        }
+
+        .came-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .came-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .came-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            text-transform: uppercase;
+        }
+
+        .came-badge.corregir {
+            background: #f9731630;
+            color: #fb923c;
+        }
+
+        .came-badge.afrontar {
+            background: #ef444430;
+            color: #f87171;
+        }
+
+        .came-badge.mantener {
+            background: #22c55e30;
+            color: #4ade80;
+        }
+
+        .came-badge.explotar {
+            background: #3b82f630;
+            color: #60a5fa;
+        }
+
+        .came-source {
+            font-size: 0.75em;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        /* Strategies Matrix */
+        .strategies-container {
+            display: none;
+        }
+
+        .strategies-container.active {
+            display: block;
+        }
+
+        .strategies-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            grid-template-rows: 40px 1fr 1fr;
+            gap: 10px;
+        }
+
+        .strategy-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .strategy-label.vertical {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .strategy-cell {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .strategy-cell h4 {
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .strategy-cell.fo {
+            border: 1px solid #22c55e50;
+        }
+
+        .strategy-cell.fo h4 {
+            color: #4ade80;
+        }
+
+        .strategy-cell.do {
+            border: 1px solid #3b82f650;
+        }
+
+        .strategy-cell.do h4 {
+            color: #60a5fa;
+        }
+
+        .strategy-cell.fa {
+            border: 1px solid #f9731650;
+        }
+
+        .strategy-cell.fa h4 {
+            color: #fb923c;
+        }
+
+        .strategy-cell.da {
+            border: 1px solid #ef444450;
+        }
+
+        .strategy-cell.da h4 {
+            color: #f87171;
+        }
+
+        .strategy-items {
+            font-size: 0.8em;
+        }
+
+        .strategy-item {
+            padding: 6px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .strategy-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>📊 Análisis FODA / CAME</h1>
+            <span style="font-size: 0.8em; color: #64748b;">Diagnóstico estratégico</span>
+        </div>
+        <div class="header-actions">
+            <span id="project-name" style="color: #fbbf24; margin-right: 15px;">Cargando...</span>
+            <button class="btn btn-secondary" onclick="captureAnalysis()">📸 Capturar</button>
+            <button class="btn btn-primary" onclick="saveAnalysis()">💾 Guardar</button>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('foda')">📋 FODA</div>
+            <div class="tab" onclick="showTab('came')">🔄 CAME</div>
+            <div class="tab" onclick="showTab('strategies')">⚔️ Estrategias Cruzadas</div>
+        </div>
+
+        <!-- FODA Matrix -->
+        <div class="foda-container active" id="foda-tab">
+            <div class="foda-matrix" id="foda-canvas">
+                <!-- Fortalezas -->
+                <div class="foda-quadrant fortalezas">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">💪</div>
+                        <div>
+                            <div class="quadrant-title">Fortalezas</div>
+                            <div class="quadrant-subtitle">Interno / Positivo</div>
+                        </div>
+                    </div>
+                    <div class="foda-items" id="fortalezas-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Equipo técnico experimentado"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Modelo de negocio validado"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Conocimiento del mercado local"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addFodaItem('fortalezas-list')">+ Agregar fortaleza</button>
+                </div>
+
+                <!-- Oportunidades -->
+                <div class="foda-quadrant oportunidades">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">🌟</div>
+                        <div>
+                            <div class="quadrant-title">Oportunidades</div>
+                            <div class="quadrant-subtitle">Externo / Positivo</div>
+                        </div>
+                    </div>
+                    <div class="foda-items" id="oportunidades-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Crecimiento del e-commerce en MX"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Inclusión financiera en expansión"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Apoyos gubernamentales a MiPymes"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addFodaItem('oportunidades-list')">+ Agregar
+                        oportunidad</button>
+                </div>
+
+                <!-- Debilidades -->
+                <div class="foda-quadrant debilidades">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">⚠️</div>
+                        <div>
+                            <div class="quadrant-title">Debilidades</div>
+                            <div class="quadrant-subtitle">Interno / Negativo</div>
+                        </div>
+                    </div>
+                    <div class="foda-items" id="debilidades-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Recursos financieros limitados"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Marca poco conocida"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Dependencia de pocos clientes"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addFodaItem('debilidades-list')">+ Agregar debilidad</button>
+                </div>
+
+                <!-- Amenazas -->
+                <div class="foda-quadrant amenazas">
+                    <div class="quadrant-header">
+                        <div class="quadrant-icon">🚨</div>
+                        <div>
+                            <div class="quadrant-title">Amenazas</div>
+                            <div class="quadrant-subtitle">Externo / Negativo</div>
+                        </div>
+                    </div>
+                    <div class="foda-items" id="amenazas-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Competidores con más capital"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Cambios regulatorios"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet"></div><input value="Volatilidad económica"><span
+                                class="remove" onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addFodaItem('amenazas-list')">+ Agregar amenaza</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAME Matrix -->
+        <div class="came-container" id="came-tab">
+            <div class="came-matrix">
+                <div class="came-quadrant">
+                    <div class="came-header">
+                        <div class="came-title">🔧 Corregir Debilidades</div>
+                        <span class="came-badge corregir">C</span>
+                    </div>
+                    <div class="came-source">Basado en: Debilidades internas</div>
+                    <div class="foda-items" id="corregir-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#fb923c"></div><input
+                                value="Buscar inversión o financiamiento"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#fb923c"></div><input
+                                value="Aumentar branding y marketing"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addCameItem('corregir-list', '#fb923c')">+ Agregar
+                        acción</button>
+                </div>
+
+                <div class="came-quadrant">
+                    <div class="came-header">
+                        <div class="came-title">🛡️ Afrontar Amenazas</div>
+                        <span class="came-badge afrontar">A</span>
+                    </div>
+                    <div class="came-source">Basado en: Amenazas externas</div>
+                    <div class="foda-items" id="afrontar-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#f87171"></div><input
+                                value="Diferenciación por servicio"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#f87171"></div><input
+                                value="Cumplimiento normativo proactivo"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addCameItem('afrontar-list', '#f87171')">+ Agregar
+                        acción</button>
+                </div>
+
+                <div class="came-quadrant">
+                    <div class="came-header">
+                        <div class="came-title">🔒 Mantener Fortalezas</div>
+                        <span class="came-badge mantener">M</span>
+                    </div>
+                    <div class="came-source">Basado en: Fortalezas internas</div>
+                    <div class="foda-items" id="mantener-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#4ade80"></div><input
+                                value="Retención de talento clave"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#4ade80"></div><input
+                                value="Documentar procesos exitosos"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addCameItem('mantener-list', '#4ade80')">+ Agregar
+                        acción</button>
+                </div>
+
+                <div class="came-quadrant">
+                    <div class="came-header">
+                        <div class="came-title">🚀 Explotar Oportunidades</div>
+                        <span class="came-badge explotar">E</span>
+                    </div>
+                    <div class="came-source">Basado en: Oportunidades externas</div>
+                    <div class="foda-items" id="explotar-list">
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#60a5fa"></div><input
+                                value="Lanzar versión móvil"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                        <div class="foda-item">
+                            <div class="foda-item-bullet" style="background:#60a5fa"></div><input
+                                value="Aplicar a programas de apoyo"><span class="remove"
+                                onclick="this.parentElement.remove()">×</span>
+                        </div>
+                    </div>
+                    <button class="add-item-btn" onclick="addCameItem('explotar-list', '#60a5fa')">+ Agregar
+                        acción</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategies Matrix -->
+        <div class="strategies-container" id="strategies-tab">
+            <div class="strategies-grid">
+                <div></div>
+                <div class="strategy-label">💪 FORTALEZAS</div>
+                <div class="strategy-label">⚠️ DEBILIDADES</div>
+
+                <div class="strategy-label vertical">🌟 OPORTUNIDADES</div>
+                <div class="strategy-cell fo">
+                    <h4>🚀 Estrategias Ofensivas (FO)</h4>
+                    <div class="strategy-items">
+                        <div class="strategy-item" contenteditable="true">Usar experiencia técnica para captar mercado
+                            e-commerce</div>
+                        <div class="strategy-item" contenteditable="true">Aprovechar conocimiento local + apoyos
+                            gobierno</div>
+                    </div>
+                </div>
+                <div class="strategy-cell do">
+                    <h4>🔄 Estrategias Adaptativas (DO)</h4>
+                    <div class="strategy-items">
+                        <div class="strategy-item" contenteditable="true">Buscar inversión aprovechando boom fintech
+                        </div>
+                        <div class="strategy-item" contenteditable="true">Marketing con bajo presupuesto vía redes</div>
+                    </div>
+                </div>
+
+                <div class="strategy-label vertical">🚨 AMENAZAS</div>
+                <div class="strategy-cell fa">
+                    <h4>🛡️ Estrategias Defensivas (FA)</h4>
+                    <div class="strategy-items">
+                        <div class="strategy-item" contenteditable="true">Diferenciarse por servicio vs competidores
+                            grandes</div>
+                        <div class="strategy-item" contenteditable="true">Usar expertise para cumplir regulaciones
+                            rápido</div>
+                    </div>
+                </div>
+                <div class="strategy-cell da">
+                    <h4>⚡ Estrategias Supervivencia (DA)</h4>
+                    <div class="strategy-items">
+                        <div class="strategy-item" contenteditable="true">Diversificar base de clientes urgentemente
+                        </div>
+                        <div class="strategy-item" contenteditable="true">Reducir costos para resistir volatilidad</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadProjectInfo);
+
+        function loadProjectInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id');
+            if (projectId) {
+                fetch(`/api/projects/detail/${projectId}`)
+                    .then(res => res.json())
+                    .then(project => {
+                        document.getElementById('project-name').textContent = `📁 ${project.name}`;
+                    });
+            }
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.foda-container, .came-container, .strategies-container').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+
+        function addFodaItem(listId) {
+            const list = document.getElementById(listId);
+            const item = document.createElement('div');
+            item.className = 'foda-item';
+            item.innerHTML = `<div class="foda-item-bullet"></div><input placeholder="Nuevo elemento..."><span class="remove" onclick="this.parentElement.remove()">×</span>`;
+            list.appendChild(item);
+            item.querySelector('input').focus();
+        }
+
+        function addCameItem(listId, color) {
+            const list = document.getElementById(listId);
+            const item = document.createElement('div');
+            item.className = 'foda-item';
+            item.innerHTML = `<div class="foda-item-bullet" style="background:${color}"></div><input placeholder="Nueva acción..."><span class="remove" onclick="this.parentElement.remove()">×</span>`;
+            list.appendChild(item);
+            item.querySelector('input').focus();
+        }
+
+        async function captureAnalysis() {
+            const activeTab = document.querySelector('.foda-container.active, .came-container.active, .strategies-container.active');
+            const canvas = await html2canvas(activeTab);
+            const link = document.createElement('a');
+            link.download = `foda_came_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function saveAnalysis() {
+            alert('✅ Análisis FODA/CAME guardado!');
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

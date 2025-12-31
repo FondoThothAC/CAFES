@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DENUE Competidores - AI Business Plan</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            height: calc(100vh - 70px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: rgba(30, 41, 59, 0.95);
+            border-right: 1px solid #334155;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .search-section {
+            margin-bottom: 20px;
+        }
+
+        .search-title {
+            font-size: 0.85em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8em;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 0.9em;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .search-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Stats */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #3b82f6;
+        }
+
+        .stat-label {
+            font-size: 0.7em;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        /* Results */
+        .results-list {
+            margin-top: 15px;
+        }
+
+        .result-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .result-card:hover {
+            border-color: #3b82f6;
+            transform: translateX(3px);
+        }
+
+        .result-card.selected {
+            border-color: #22c55e;
+            background: #22c55e10;
+        }
+
+        .result-name {
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .result-activity {
+            font-size: 0.75em;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .result-address {
+            font-size: 0.75em;
+            color: #64748b;
+        }
+
+        .result-estrato {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #3b82f620;
+            border-radius: 10px;
+            font-size: 0.65em;
+            color: #60a5fa;
+            margin-top: 5px;
+        }
+
+        /* Map */
+        .map-container {
+            position: relative;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+            background: #1e293b;
+        }
+
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: 8px;
+            padding: 12px;
+            z-index: 1000;
+            font-size: 0.8em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .loading-spinner {
+            border: 3px solid #334155;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>🏢 DENUE - Análisis de Competidores</h1>
+            <span style="font-size: 0.8em; color: #64748b;">Directorio Nacional de Unidades Económicas</span>
+        </div>
+        <div class="header-actions">
+            <span id="zone-label" style="color: #60a5fa; margin-right: 15px;">📍 Hermosillo, Sonora</span>
+            <a href="/static/radar-mercado.html" class="btn btn-secondary">📊 Radar Mercado</a>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div class="sidebar">
+            <div class="search-section">
+                <div class="search-title">🔍 Búsqueda DENUE</div>
+
+                <div class="form-group">
+                    <label>Palabra clave / Nombre</label>
+                    <input type="text" id="keyword" placeholder="Escribe para buscar..." list="business-suggestions">
+                    <datalist id="business-suggestions">
+                        <option value="Restaurante">
+                        <option value="Cafetería">
+                        <option value="Bar">
+                        <option value="Tienda de abarrotes">
+                        <option value="Farmacia">
+                        <option value="Papelería">
+                        <option value="Estética">
+                        <option value="Taller mecánico">
+                        <option value="Consultorio médico">
+                        <option value="Panadería">
+                        <option value="Boutique">
+                        <option value="Gimnasio">
+                        <option value="Hotel">
+                        <option value="Banco">
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>Sector de Actividad (SCIAN)</label>
+                    <select id="activity">
+                        <option value="todos">Cargando sectores...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select id="state" onchange="updateMunicipios()">
+                        <option value="">Cargando estados...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Área Geográfica (Municipio/Estado)</label>
+                    <select id="area">
+                        <option value="26030" selected>Hermosillo (Default)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Tamaño (Empleados)</label>
+                    <select id="estrato">
+                        <option value="">Todos los tamaños</option>
+                        <option value="1">0-5 empleados</option>
+                        <option value="2">6-10 empleados</option>
+                        <option value="3">11-30 empleados</option>
+                        <option value="4">31-50 empleados</option>
+                        <option value="5">51-100 empleados</option>
+                        <option value="6">101-250 empleados</option>
+                    </select>
+                </div>
+
+                <button class="search-btn" onclick="searchCompetitors()">🔍 Buscar Competidores</button>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-count">--</div>
+                    <div class="stat-label">Encontrados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-area">--</div>
+                    <div class="stat-label">En el Área</div>
+                </div>
+            </div>
+
+            <div class="search-title">📋 Resultados</div>
+            <div class="results-list" id="results-list">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>Realiza una búsqueda para ver resultados</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="map-legend">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#3b82f6;"></div>
+                    <span>Competidor</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#22c55e;"></div>
+                    <span>Tu ubicación</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#f97316;"></div>
+                    <span>Seleccionado</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let map;
+        let markers = [];
+        let myLocationMarker;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            loadOptions(); // Load dynamic options
+        });
+
+        async function loadOptions() {
+            try {
+                const res = await fetch('/api/denue/sectors');
+                const data = await res.json();
+
+                // Populate Activity Sectors (SCIAN - Full Catalog)
+                const actSelect = document.getElementById('activity');
+                actSelect.innerHTML = '<option value="todos">Todos los sectores</option>';
+                const sortedKeys = Object.keys(data.sectors).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                sortedKeys.forEach(key => {
+                    const opt = document.createElement('option');
+                    opt.value = key;
+                    opt.text = `(${key}) ${data.sectors[key]}`;
+                    if (key === '722') opt.selected = true; // Default
+                    actSelect.appendChild(opt);
+                });
+
+                // Populate States (32 Mexican States)
+                const stateSelect = document.getElementById('state');
+                stateSelect.innerHTML = '<option value="">-- Selecciona Estado --</option>';
+                if (data.states) {
+                    const sortedStates = Object.entries(data.states).sort((a, b) => a[1].localeCompare(b[1]));
+                    sortedStates.forEach(([code, name]) => {
+                        const opt = document.createElement('option');
+                        opt.value = code;
+                        opt.text = name;
+                        if (code === '26') opt.selected = true; // Default: Sonora
+                        stateSelect.appendChild(opt);
+                    });
+                }
+
+                // Trigger initial municipio load
+                updateMunicipios();
+
+                // Initial Count
+                countTotalBusinesses();
+
+            } catch (e) {
+                console.error("Error loading options:", e);
+            }
+        }
+
+        function updateMunicipios() {
+            const stateCode = document.getElementById('state').value;
+            const areaSelect = document.getElementById('area');
+
+            // For now, set area to state code (entire state search)
+            // In future, we could fetch municipalities from INEGI API
+            areaSelect.innerHTML = '';
+
+            if (stateCode) {
+                // Option for entire state
+                const stateOpt = document.createElement('option');
+                stateOpt.value = stateCode;
+                stateOpt.text = 'Todo el estado';
+                areaSelect.appendChild(stateOpt);
+
+                // Add common municipalities based on state (simplified)
+                // For a full implementation, this would come from an API
+                const commonMunis = {
+                    '26': [['26030', 'Hermosillo'], ['26018', 'Cajeme (Cd. Obregón)'], ['26043', 'Nogales'], ['26029', 'Guaymas']],
+                    '14': [['14039', 'Guadalajara'], ['14120', 'Zapopan'], ['14098', 'Tlaquepaque']],
+                    '09': [['09002', 'Azcapotzalco'], ['09003', 'Coyoacán'], ['09015', 'Cuauhtémoc']],
+                    '19': [['19039', 'Monterrey'], ['19018', 'Guadalupe'], ['19009', 'Apodaca']],
+                    '15': [['15033', 'Ecatepec'], ['15057', 'Naucalpan'], ['15104', 'Tlalnepantla']],
+                };
+
+                if (commonMunis[stateCode]) {
+                    commonMunis[stateCode].forEach(([code, name]) => {
+                        const opt = document.createElement('option');
+                        opt.value = code;
+                        opt.text = name;
+                        areaSelect.appendChild(opt);
+                    });
+                }
+            } else {
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '26030';
+                defaultOpt.text = 'Hermosillo (Default)';
+                areaSelect.appendChild(defaultOpt);
+            }
+        }
+
+        function initMap() {
+            // Centro de Hermosillo
+            map = L.map('map').setView([29.072967, -110.955919], 13);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO'
+            }).addTo(map);
+
+            // Tu ubicación (centro)
+            myLocationMarker = L.circleMarker([29.072967, -110.955919], {
+                radius: 10,
+                fillColor: '#22c55e',
+                color: '#fff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.9
+            }).addTo(map).bindPopup('📍 Tu ubicación');
+        }
+
+        async function countTotalBusinesses() {
+            const area = document.getElementById('area').value;
+            const activity = document.getElementById('activity').value;
+
+            try {
+                const res = await fetch(`/api/denue/count?area=${area}&activity=${activity}`);
+                const data = await res.json();
+                document.getElementById('total-area').textContent = data.count.toLocaleString();
+            } catch (e) {
+                console.error('Error counting:', e);
+            }
+        }
+
+        async function searchCompetitors() {
+            const keyword = document.getElementById('keyword').value;
+            const activity = document.getElementById('activity').value;
+            const area = document.getElementById('area').value;
+            const estrato = document.getElementById('estrato').value;
+
+            document.getElementById('results-list').innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>Buscando en DENUE...</div>
+                </div>
+            `;
+
+            try {
+                const params = new URLSearchParams({
+                    area,
+                    activity,
+                    keyword: keyword || '',
+                    estrato: estrato || ''
+                });
+
+                const res = await fetch(`/api/denue/area-activity?${params}`);
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.detail || `Error del servidor: ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                if (!Array.isArray(data)) {
+                    console.error("Data received is not an array:", data);
+                    throw new Error("El formato de respuesta del servidor no es válido.");
+                }
+
+                displayResults(data);
+                plotOnMap(data);
+                document.getElementById('total-count').textContent = data.length.toLocaleString();
+
+            } catch (e) {
+                console.error('Error searching:', e);
+                document.getElementById('results-list').innerHTML = `
+                    <div style="color:#ef4444;padding:20px;text-align:center;">
+                        <div style="font-size:2em;margin-bottom:10px;">⚠️</div>
+                        <div><strong>Ocurrió un error</strong></div>
+                        <div style="font-size:0.9em;margin-top:5px;color:#cbd5e1;">${e.message}</div>
+                        ${e.message.includes('404') ? '<div style="margin-top:10px;font-size:0.8em;color:#f59e0b;">(Intenta reiniciar el servidor para cargar los nuevos endpoints)</div>' : ''}
+                    </div>
+                `;
+            }
+        }
+
+        function displayResults(businesses) {
+            const container = document.getElementById('results-list');
+
+            if (!businesses || businesses.length === 0) {
+                container.innerHTML = '<div style="color:#94a3b8;padding:20px;text-align:center;">No se encontraron resultados</div>';
+                return;
+            }
+
+            container.innerHTML = businesses.slice(0, 50).map((b, i) => `
+                <div class="result-card" onclick="selectBusiness(${i})" data-index="${i}">
+                    <div class="result-name">${b.nombre || 'Sin nombre'}</div>
+                    <div class="result-activity">${b.actividad || 'N/A'}</div>
+                    <div class="result-address">📍 ${b.calle || ''} ${b.num_exterior || ''}, ${b.colonia || ''}</div>
+                    ${b.estrato ? `<span class="result-estrato">${b.estrato}</span>` : ''}
+                    ${b.telefono ? `<div style="font-size:0.7em;color:#64748b;margin-top:5px;">📞 ${b.telefono}</div>` : ''}
+                </div>
+            `).join('');
+
+            // Store data
+            window.businessData = businesses;
+        }
+
+        function plotOnMap(businesses) {
+            // Clear existing markers
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            const validBiz = businesses.filter(b => b.latitud && b.longitud);
+
+            validBiz.forEach((b, i) => {
+                const lat = parseFloat(b.latitud);
+                const lon = parseFloat(b.longitud);
+
+                if (!isNaN(lat) && !isNaN(lon)) {
+                    const marker = L.circleMarker([lat, lon], {
+                        radius: 8,
+                        fillColor: '#3b82f6',
+                        color: '#fff',
+                        weight: 1,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).addTo(map);
+
+                    marker.bindPopup(`
+                        <strong>${b.nombre || 'Sin nombre'}</strong><br>
+                        ${b.actividad || ''}<br>
+                        <small>${b.calle || ''} ${b.num_exterior || ''}</small><br>
+                        ${b.telefono ? `📞 ${b.telefono}` : ''}
+                    `);
+
+                    marker._businessIndex = i;
+                    markers.push(marker);
+                }
+            });
+
+            // Fit bounds if we have markers
+            if (markers.length > 0) {
+                const group = L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+
+        function selectBusiness(index) {
+            // Clear previous selection
+            document.querySelectorAll('.result-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.result-card')[index].classList.add('selected');
+
+            // Highlight marker
+            const business = window.businessData[index];
+            if (business.latitud && business.longitud) {
+                const lat = parseFloat(business.latitud);
+                const lon = parseFloat(business.longitud);
+
+                if (!isNaN(lat) && !isNaN(lon)) {
+                    map.setView([lat, lon], 16);
+
+                    // Find and highlight marker
+                    markers.forEach(m => {
+                        if (m._businessIndex === index) {
+                            m.setStyle({ fillColor: '#f97316', radius: 12 });
+                            m.openPopup();
+                        } else {
+                            m.setStyle({ fillColor: '#3b82f6', radius: 8 });
+                        }
+                    });
+                }
+            }
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

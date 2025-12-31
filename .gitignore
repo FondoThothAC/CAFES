@@ -1,2 +1,13 @@
-.env
+venv/
 __pycache__/
+*.pyc
+.DS_Store
+chroma_db/
+database.db
+*.log
+logs.txt
+server.log
+node_modules/
+frontend/corrida-neo-proyecto/node_modules/
+frontend/corrida-neo-proyecto/dist/
+.env

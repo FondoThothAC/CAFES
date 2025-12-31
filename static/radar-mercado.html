@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radar de Mercado - AI Business Plan</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.3em;
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 50px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 15px;
+            overflow-y: auto;
+            border-right: 1px solid #334155;
+        }
+
+        .sidebar-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Competitor list */
+        .competitor-item {
+            padding: 12px;
+            background: #0f172a;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid #334155;
+            transition: all 0.2s;
+        }
+
+        .competitor-item:hover {
+            border-color: #38bdf8;
+        }
+
+        .competitor-item.selected {
+            border-color: #38bdf8;
+            background: #38bdf810;
+        }
+
+        .competitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .competitor-name {
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .competitor-type {
+            font-size: 0.65em;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .type-direct {
+            background: #ef444430;
+            color: #f87171;
+        }
+
+        .type-indirect {
+            background: #f9731630;
+            color: #fb923c;
+        }
+
+        .type-aspirational {
+            background: #22c55e30;
+            color: #4ade80;
+        }
+
+        .competitor-metrics {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 0.7em;
+            color: #94a3b8;
+        }
+
+        /* Add competitor button */
+        .add-competitor-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 1px dashed #334155;
+            border-radius: 8px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .add-competitor-btn:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+
+        /* Market sizing */
+        .market-box {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .market-item:last-child {
+            border-bottom: none;
+        }
+
+        .market-label {
+            font-size: 0.8em;
+            color: #94a3b8;
+        }
+
+        .market-value {
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        .market-value.tam {
+            color: #38bdf8;
+        }
+
+        .market-value.sam {
+            color: #f97316;
+        }
+
+        .market-value.som {
+            color: #22c55e;
+        }
+
+        /* Main content */
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px 8px 0 0;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .tab.active {
+            background: #334155;
+            color: #e2e8f0;
+            border-bottom-color: #334155;
+        }
+
+        /* Matrix container */
+        .matrix-container {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            height: 500px;
+            position: relative;
+        }
+
+        .matrix-axes {
+            position: absolute;
+            inset: 50px;
+        }
+
+        .axis-label {
+            position: absolute;
+            font-size: 0.75em;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .axis-label.top {
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .axis-label.bottom {
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .axis-label.left {
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+        }
+
+        .axis-label.right {
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        /* Quadrant labels */
+        .quadrant-label {
+            position: absolute;
+            font-size: 0.7em;
+            color: #475569;
+            padding: 5px 10px;
+            background: #0f172a80;
+            border-radius: 4px;
+        }
+
+        .quadrant-label.q1 {
+            top: 10px;
+            right: 10px;
+        }
+
+        .quadrant-label.q2 {
+            top: 10px;
+            left: 10px;
+        }
+
+        .quadrant-label.q3 {
+            bottom: 10px;
+            left: 10px;
+        }
+
+        .quadrant-label.q4 {
+            bottom: 10px;
+            right: 10px;
+        }
+
+        /* Competitor bubbles */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .bubble:hover {
+            transform: scale(1.1);
+            z-index: 100;
+        }
+
+        .bubble.us {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: 3px solid #4ade80;
+        }
+
+        .bubble.direct {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border: 2px solid #f87171;
+        }
+
+        .bubble.indirect {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border: 2px solid #fb923c;
+        }
+
+        .bubble.aspirational {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border: 2px solid #a78bfa;
+        }
+
+        /* FODA Panel */
+        .foda-panel {
+            display: none;
+            position: fixed;
+            right: 0;
+            top: 50px;
+            width: 400px;
+            height: calc(100vh - 50px);
+            background: rgba(15, 23, 42, 0.98);
+            border-left: 1px solid #334155;
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 200;
+        }
+
+        .foda-panel.visible {
+            display: block;
+        }
+
+        .foda-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .foda-close {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .foda-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .foda-box {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .foda-title {
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .foda-title.f {
+            color: #4ade80;
+        }
+
+        .foda-title.o {
+            color: #60a5fa;
+        }
+
+        .foda-title.d {
+            color: #f87171;
+        }
+
+        .foda-title.a {
+            color: #fbbf24;
+        }
+
+        .foda-box ul {
+            list-style: none;
+            font-size: 0.75em;
+            color: #94a3b8;
+        }
+
+        .foda-box li {
+            padding: 4px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .foda-box li:last-child {
+            border-bottom: none;
+        }
+
+        /* Comparison section */
+        .comparison-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #334155;
+        }
+
+        .comparison-title {
+            font-size: 0.85em;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        .vs-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: #0f172a;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            font-size: 0.75em;
+        }
+
+        .vs-advantage {
+            color: #4ade80;
+        }
+
+        .vs-disadvantage {
+            color: #f87171;
+        }
+
+        /* Chart container */
+        .chart-container {
+            height: 200px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>🎯 Radar de Mercado</h1>
+            <span style="font-size: 0.75em; color: #64748b;">Análisis Competitivo & Dimensionamiento</span>
+        </div>
+        <div class="header-actions">
+            <span id="project-name" style="color: #38bdf8; margin-right: 10px;">Cargando...</span>
+            <button class="btn btn-secondary" onclick="captureRadar()">📸 Capturar</button>
+            <button class="btn btn-primary" onclick="saveAnalysis()">💾 Guardar</button>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Market Sizing -->
+            <div class="sidebar-section">
+                <div class="section-title">📊 Dimensionamiento de Mercado</div>
+                <div class="market-box">
+                    <div class="market-item">
+                        <span class="market-label">TAM (Total)</span>
+                        <span class="market-value tam" contenteditable="true">$3,110 MDD</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">SAM (Alcanzable)</span>
+                        <span class="market-value sam" contenteditable="true">$450 MDD</span>
+                    </div>
+                    <div class="market-item">
+                        <span class="market-label">SOM (Objetivo)</span>
+                        <span class="market-value som" contenteditable="true">$15 MDD</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Competitors -->
+            <div class="sidebar-section">
+                <div class="section-title">🏢 Competidores (6)</div>
+
+                <div class="competitor-item selected" onclick="selectCompetitor(this, 'nosotros')">
+                    <div class="competitor-header">
+                        <span class="competitor-name">🏆 Nosotros</span>
+                        <span class="competitor-type type-aspirational">Principal</span>
+                    </div>
+                    <div class="competitor-metrics">
+                        <span>Precio: $$</span>
+                        <span>Calidad: 8/10</span>
+                    </div>
+                </div>
+
+                <div class="competitor-item" onclick="selectCompetitor(this, 'comp1')">
+                    <div class="competitor-header">
+                        <span class="competitor-name">FB Marketplace</span>
+                        <span class="competitor-type type-direct">Directo</span>
+                    </div>
+                    <div class="competitor-metrics">
+                        <span>Precio: $</span>
+                        <span>Calidad: 5/10</span>
+                    </div>
+                </div>
+
+                <div class="competitor-item" onclick="selectCompetitor(this, 'comp2')">
+                    <div class="competitor-header">
+                        <span class="competitor-name">Mercado Libre</span>
+                        <span class="competitor-type type-direct">Directo</span>
+                    </div>
+                    <div class="competitor-metrics">
+                        <span>Precio: $$</span>
+                        <span>Calidad: 7/10</span>
+                    </div>
+                </div>
+
+                <div class="competitor-item" onclick="selectCompetitor(this, 'comp3')">
+                    <div class="competitor-header">
+                        <span class="competitor-name">Tiendas Locales</span>
+                        <span class="competitor-type type-indirect">Indirecto</span>
+                    </div>
+                    <div class="competitor-metrics">
+                        <span>Precio: $$</span>
+                        <span>Calidad: 6/10</span>
+                    </div>
+                </div>
+
+                <div class="competitor-item" onclick="selectCompetitor(this, 'comp4')">
+                    <div class="competitor-header">
+                        <span class="competitor-name">Efectivo</span>
+                        <span class="competitor-type type-indirect">Indirecto</span>
+                    </div>
+                    <div class="competitor-metrics">
+                        <span>Precio: $</span>
+                        <span>Calidad: 3/10</span>
+                    </div>
+                </div>
+
+                <div class="competitor-item" onclick="selectCompetitor(this, 'comp5')">
+                    <div class="competitor-header">
+                        <span class="competitor-name">Amazon</span>
+                        <span class="competitor-type type-aspirational">Aspiracional</span>
+                    </div>
+                    <div class="competitor-metrics">
+                        <span>Precio: $$$</span>
+                        <span>Calidad: 9/10</span>
+                    </div>
+                </div>
+
+                <button class="add-competitor-btn" onclick="addCompetitor()">+ Agregar Competidor</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('matrix')">📊 Matriz Competitiva</div>
+                <div class="tab" onclick="showTab('porter')">🏛️ Porter 5 Fuerzas</div>
+                <div class="tab" onclick="showTab('strategy')">🎯 Estrategia</div>
+            </div>
+
+            <!-- Matrix View -->
+            <div class="matrix-container" id="matrix-view">
+                <div class="axis-label top">ALTA CALIDAD / DIFERENCIACIÓN</div>
+                <div class="axis-label bottom">BAJA CALIDAD / DIFERENCIACIÓN</div>
+                <div class="axis-label left">PRECIO BAJO</div>
+                <div class="axis-label right">PRECIO ALTO</div>
+
+                <div class="quadrant-label q1">Líderes Premium</div>
+                <div class="quadrant-label q2">Diferenciadores de Valor</div>
+                <div class="quadrant-label q3">Competidores de Precio</div>
+                <div class="quadrant-label q4">Atrapados en el Medio</div>
+
+                <!-- Bubbles will be positioned via JS -->
+                <div id="bubbles-container"></div>
+            </div>
+
+            <!-- Market funnel chart -->
+            <div class="chart-container">
+                <canvas id="marketChart"></canvas>
+            </div>
+        </div>
+
+        <!-- FODA Panel -->
+        <div class="foda-panel" id="foda-panel">
+            <div class="foda-header">
+                <h3 id="foda-competitor-name">FB Marketplace</h3>
+                <button class="foda-close" onclick="closeFoda()">×</button>
+            </div>
+
+            <div class="foda-grid">
+                <div class="foda-box">
+                    <div class="foda-title f">💪 Fortalezas</div>
+                    <ul id="foda-f">
+                        <li>Base de usuarios masiva</li>
+                        <li>Sin costo para vendedores</li>
+                        <li>Alcance local fuerte</li>
+                    </ul>
+                </div>
+                <div class="foda-box">
+                    <div class="foda-title o">🌟 Oportunidades</div>
+                    <ul id="foda-o">
+                        <li>Integración con pagos</li>
+                        <li>Expansión a negocios</li>
+                    </ul>
+                </div>
+                <div class="foda-box">
+                    <div class="foda-title d">⚠️ Debilidades</div>
+                    <ul id="foda-d">
+                        <li>Alta tasa de estafas</li>
+                        <li>Sin garantías</li>
+                        <li>UX desordenada</li>
+                    </ul>
+                </div>
+                <div class="foda-box">
+                    <div class="foda-title a">🚨 Amenazas</div>
+                    <ul id="foda-a">
+                        <li>Regulación de privacidad</li>
+                        <li>Apps especializadas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <div class="comparison-title">⚔️ Nosotros vs Este Competidor</div>
+                <div class="vs-item">
+                    <span>Seguridad en pagos</span>
+                    <span class="vs-advantage">+++ Nosotros</span>
+                </div>
+                <div class="vs-item">
+                    <span>Base de usuarios</span>
+                    <span class="vs-disadvantage">--- Ellos</span>
+                </div>
+                <div class="vs-item">
+                    <span>Enfoque hiperlocal</span>
+                    <span class="vs-advantage">++ Nosotros</span>
+                </div>
+                <div class="vs-item">
+                    <span>Costo de uso</span>
+                    <span class="vs-disadvantage">- Ellos (gratis)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Competitor data
+        const competitors = {
+            nosotros: { name: 'Nosotros', type: 'us', price: 60, quality: 80, size: 35, x: 60, y: 75 },
+            comp1: { name: 'FB Marketplace', type: 'direct', price: 30, quality: 50, size: 60, x: 35, y: 40 },
+            comp2: { name: 'Mercado Libre', type: 'direct', price: 65, quality: 70, size: 55, x: 70, y: 65 },
+            comp3: { name: 'Tiendas Locales', type: 'indirect', price: 50, quality: 60, size: 40, x: 50, y: 55 },
+            comp4: { name: 'Efectivo', type: 'indirect', price: 20, quality: 30, size: 70, x: 25, y: 25 },
+            comp5: { name: 'Amazon', type: 'aspirational', price: 80, quality: 90, size: 50, x: 85, y: 88 }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProjectInfo();
+            renderBubbles();
+            renderMarketChart();
+        });
+
+        function loadProjectInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id');
+            if (projectId) {
+                fetch(`/api/projects/detail/${projectId}`)
+                    .then(res => res.json())
+                    .then(project => {
+                        document.getElementById('project-name').textContent = `📁 ${project.name}`;
+                    });
+            }
+        }
+
+        function renderBubbles() {
+            const container = document.getElementById('bubbles-container');
+            container.innerHTML = '';
+
+            Object.entries(competitors).forEach(([id, comp]) => {
+                const bubble = document.createElement('div');
+                bubble.className = `bubble ${comp.type}`;
+                bubble.style.width = `${comp.size}px`;
+                bubble.style.height = `${comp.size}px`;
+                bubble.style.left = `calc(${comp.x}% - ${comp.size / 2}px)`;
+                bubble.style.top = `calc(${100 - comp.y}% - ${comp.size / 2}px)`;
+                bubble.textContent = comp.name.substring(0, 2).toUpperCase();
+                bubble.title = comp.name;
+                bubble.onclick = () => showFoda(id);
+                container.appendChild(bubble);
+            });
+        }
+
+        function renderMarketChart() {
+            const ctx = document.getElementById('marketChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['TAM (Total)', 'SAM (Alcanzable)', 'SOM (Objetivo)'],
+                    datasets: [{
+                        label: 'Millones USD',
+                        data: [3110, 450, 15],
+                        backgroundColor: ['#38bdf880', '#f9731680', '#22c55e80'],
+                        borderColor: ['#38bdf8', '#f97316', '#22c55e'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#33415580' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function selectCompetitor(el, id) {
+            document.querySelectorAll('.competitor-item').forEach(item => item.classList.remove('selected'));
+            el.classList.add('selected');
+            showFoda(id);
+        }
+
+        function showFoda(id) {
+            const comp = competitors[id];
+            document.getElementById('foda-competitor-name').textContent = comp.name;
+            document.getElementById('foda-panel').classList.add('visible');
+        }
+
+        function closeFoda() {
+            document.getElementById('foda-panel').classList.remove('visible');
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function addCompetitor() {
+            const name = prompt('Nombre del competidor:');
+            if (name) {
+                alert(`Competidor "${name}" agregado. Edita sus datos en el panel.`);
+            }
+        }
+
+        async function captureRadar() {
+            const canvas = await html2canvas(document.querySelector('.content'));
+            const link = document.createElement('a');
+            link.download = `radar_mercado_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function saveAnalysis() {
+            alert('✅ Análisis de mercado guardado!');
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

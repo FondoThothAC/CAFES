@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Procesos - AI Business Plan</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #ec4899, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #ec4899, #f472b6);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        /* Process Pipeline */
+        .pipeline-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 15px;
+            position: relative;
+        }
+
+        .pipeline-container::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #334155;
+            z-index: 0;
+            transform: translateY(-50%);
+        }
+
+        .stage-card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            width: 23%;
+            z-index: 1;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .stage-card:hover,
+        .stage-card.active {
+            border-color: #ec4899;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .stage-card.active {
+            background: #334155;
+        }
+
+        .stage-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .stage-title {
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #f1f5f9;
+        }
+
+        .kpi-list {
+            font-size: 0.85em;
+        }
+
+        .kpi-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #475569;
+        }
+
+        .kpi-value {
+            font-weight: bold;
+            color: #ec4899;
+        }
+
+        /* Detail View */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #334155;
+        }
+
+        .mermaid-container {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 8px;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #94a3b8;
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>⚙️ Visualizador de Procesos</h1>
+            <span style="font-size: 0.8em; color: #64748b;">Flujo de Producción y Métricas</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="generateDiagram()">📸 Capturar Diagrama</button>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Pipeline Stages -->
+        <div class="pipeline-container">
+            <div class="stage-card active" onclick="selectStage('atraccion')">
+                <div class="stage-icon">📢</div>
+                <div class="stage-title">1. Atracción</div>
+                <div class="kpi-list">
+                    <div class="kpi-item">
+                        <span>CAC Estimado</span>
+                        <span class="kpi-value">$150</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span>Leads/Mes</span>
+                        <span class="kpi-value">500</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-card" onclick="selectStage('elaboracion')">
+                <div class="stage-icon">🍳</div>
+                <div class="stage-title">2. Elaboración</div>
+                <div class="kpi-list">
+                    <div class="kpi-item">
+                        <span>Tiempo Ciclo</span>
+                        <span class="kpi-value">12 min</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span>Costo Unit.</span>
+                        <span class="kpi-value">$25</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-card" onclick="selectStage('venta')">
+                <div class="stage-icon">🤝</div>
+                <div class="stage-title">3. Venta</div>
+                <div class="kpi-list">
+                    <div class="kpi-item">
+                        <span>Ticket Prom.</span>
+                        <span class="kpi-value">$120</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span>Conversión</span>
+                        <span class="kpi-value">15%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-card" onclick="selectStage('postventa')">
+                <div class="stage-icon">❤️</div>
+                <div class="stage-title">4. Post-Venta</div>
+                <div class="kpi-list">
+                    <div class="kpi-item">
+                        <span>NPS</span>
+                        <span class="kpi-value">9/10</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span>Recompra</span>
+                        <span class="kpi-value">30%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <div class="card">
+                <h3 style="margin-bottom:15px;color:#f1f5f9;">Diagrama de Flujo del Proceso</h3>
+                <div class="mermaid-container" id="mermaid-diagram">
+                    graph LR
+                    A[Marketing Digital] -->|Leads| B(Visitante Tienda)
+                    B --> C{Interés?}
+                    C -->|Sí| D[Pedido]
+                    C -->|No| E[Salida]
+                    D --> F[Preparación]
+                    F --> G[Entrega]
+                    G --> H[Pago]
+                    H --> I[Fidelización]
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:15px;color:#f1f5f9;">Configuración de Etapa</h3>
+                <div id="config-panel">
+                    <div class="input-group">
+                        <label>Nombre del Proceso</label>
+                        <input type="text" value="Atracción de Clientes">
+                    </div>
+                    <div class="input-group">
+                        <label>Meta Mensual</label>
+                        <input type="number" value="1000">
+                    </div>
+                    <div class="input-group">
+                        <label>Presupuesto Asignado</label>
+                        <input type="number" value="5000">
+                    </div>
+                    <div style="margin-top:20px;padding:15px;background:#334155;border-radius:8px;">
+                        <h4 style="margin-bottom:10px;font-size:0.9em;">Recomendación IA</h4>
+                        <p style="font-size:0.85em;color:#cbd5e1;">
+                            Para esta etapa, se sugiere aumentar la inversión en redes sociales (Instagram Ads) ya que
+                            el CAC actual es bajo.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+        const stages = {
+            'atraccion': {
+                diagram: `graph LR
+    A[Redes Sociales] -->|Click| B(Landing Page)
+    B -->|Registro| C[Lead]
+    C -->|Contacto| D{Calificado?}
+    D -- Sí --> E[Visita]
+    D -- No --> F[Nutriendo]`,
+                title: 'Atracción de Clientes',
+                recommendation: 'Enfocarse en Instagram y TikTok para atraer segmento joven.'
+            },
+            'elaboracion': {
+                diagram: `graph TD
+    A[Orden Recibida] --> B[Molienda de Grano]
+    B --> C[Extracción Espresso]
+    C --> D[Vaporización Leche]
+    D --> E[Arte Latte]
+    E --> F[Entrega Barra]`,
+                title: 'Producción / Servicio',
+                recommendation: 'Optimizar tiempos de molienda para reducir cuellos de botella.'
+            },
+            'venta': {
+                diagram: `graph LR
+    A[Cliente en Caja] --> B[Selección Menú]
+    B --> C{Upselling?}
+    C -- Sí --> D[Agregar Postre]
+    C -- No --> E[Solo Bebida]
+    D --> F[Pago]
+    E --> F[Pago]`,
+                title: 'Cierre de Venta',
+                recommendation: 'Implementar guion de upselling para cajeros (ofrecer galleta).'
+            },
+            'postventa': {
+                diagram: `graph TD
+    A[Consumo Local] --> B[Encuesta Satisfacción]
+    A --> C[Tarjeta Lealtad]
+    B --> D{Feedback}
+    D -- Positivo --> E[Solicitar Review]
+    D -- Negativo --> F[Cupón Compensación]
+    C --> G[Retorno Cliente]`,
+                title: 'Fidelización',
+                recommendation: 'Automatizar envío de cupón de cumpleaños por email.'
+            }
+        };
+
+        function selectStage(stageId) {
+            // Update active card
+            document.querySelectorAll('.stage-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Update Mermaid Diagram
+            const stage = stages[stageId];
+            const container = document.getElementById('mermaid-diagram');
+
+            // Update inputs
+            const inputs = document.querySelectorAll('#config-panel input');
+            if (inputs[0]) inputs[0].value = stage.title;
+
+            // Re-render mermaid
+            container.removeAttribute('data-processed');
+            container.innerHTML = stage.diagram;
+            mermaid.init(undefined, container);
+        }
+
+        function generateDiagram() {
+            alert('Diagrama guardado como imagen (simulado)');
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

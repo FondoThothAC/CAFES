@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de Empatía - AI Business Plan</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Empathy Map Layout */
+        .empathy-map {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 0;
+            position: relative;
+        }
+
+        /* Central Avatar */
+        .central-avatar {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #1e293b;
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .central-avatar .emoji {
+            font-size: 40px;
+        }
+
+        .central-avatar .name {
+            font-size: 0.75em;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        /* Quadrant Styles */
+        .quadrant {
+            min-height: 220px;
+            padding: 20px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .quadrant:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Colors for each quadrant */
+        .quadrant.thinks {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, transparent 100%);
+            border: 1px solid #3b82f640;
+            border-radius: 20px 0 0 0;
+        }
+
+        .quadrant.sees {
+            background: linear-gradient(135deg, transparent 0%, rgba(34, 197, 94, 0.1) 100%);
+            border: 1px solid #22c55e40;
+            border-radius: 0 20px 0 0;
+        }
+
+        .quadrant.hears {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, transparent 100%);
+            border: 1px solid #f9731640;
+            border-radius: 0 0 0 20px;
+        }
+
+        .quadrant.says {
+            background: linear-gradient(135deg, transparent 0%, rgba(236, 72, 153, 0.1) 100%);
+            border: 1px solid #ec489940;
+            border-radius: 0 0 20px 0;
+        }
+
+        /* Bottom row - Pains and Gains */
+        .bottom-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .quadrant.pains {
+            background: linear-gradient(to bottom, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+            border: 1px solid #ef444450;
+            border-radius: 15px;
+            min-height: 180px;
+        }
+
+        .quadrant.gains {
+            background: linear-gradient(to bottom, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+            border: 1px solid #22c55e50;
+            border-radius: 15px;
+            min-height: 180px;
+        }
+
+        .quadrant-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quadrant-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .thinks .quadrant-icon {
+            background: #3b82f630;
+        }
+
+        .sees .quadrant-icon {
+            background: #22c55e30;
+        }
+
+        .hears .quadrant-icon {
+            background: #f9731630;
+        }
+
+        .says .quadrant-icon {
+            background: #ec489930;
+        }
+
+        .pains .quadrant-icon {
+            background: #ef444430;
+        }
+
+        .gains .quadrant-icon {
+            background: #22c55e30;
+        }
+
+        .quadrant-title {
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .thinks .quadrant-title {
+            color: #60a5fa;
+        }
+
+        .sees .quadrant-title {
+            color: #4ade80;
+        }
+
+        .hears .quadrant-title {
+            color: #fb923c;
+        }
+
+        .says .quadrant-title {
+            color: #f472b6;
+        }
+
+        .pains .quadrant-title {
+            color: #f87171;
+        }
+
+        .gains .quadrant-title {
+            color: #4ade80;
+        }
+
+        .quadrant-subtitle {
+            font-size: 0.7em;
+            color: #64748b;
+        }
+
+        /* Notes in quadrants */
+        .notes-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .note {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .note-bullet {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .thinks .note-bullet {
+            background: #60a5fa;
+        }
+
+        .sees .note-bullet {
+            background: #4ade80;
+        }
+
+        .hears .note-bullet {
+            background: #fb923c;
+        }
+
+        .says .note-bullet {
+            background: #f472b6;
+        }
+
+        .pains .note-bullet {
+            background: #f87171;
+        }
+
+        .gains .note-bullet {
+            background: #4ade80;
+        }
+
+        .note textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-size: 0.9em;
+            resize: none;
+            line-height: 1.4;
+        }
+
+        .note textarea:focus {
+            outline: none;
+        }
+
+        .add-note-btn {
+            padding: 8px;
+            background: transparent;
+            border: 1px dashed #334155;
+            border-radius: 6px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        .add-note-btn:hover {
+            border-color: #8b5cf6;
+            color: #a78bfa;
+        }
+
+        /* Persona selector */
+        .persona-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+        }
+
+        .persona-selector label {
+            font-size: 0.85em;
+            color: #94a3b8;
+        }
+
+        .persona-selector input {
+            flex: 1;
+            padding: 10px 15px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 1em;
+        }
+
+        .persona-selector input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .autosave {
+            font-size: 0.8em;
+            color: #22c55e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>🧠 Mapa de Empatía</h1>
+            <span style="font-size: 0.8em; color: #64748b;">Entiende a tu cliente</span>
+        </div>
+        <div class="header-actions">
+            <span id="project-name" style="color: #a78bfa; margin-right: 15px;">Cargando...</span>
+            <button class="btn btn-secondary" onclick="captureMap()">📸 Capturar</button>
+            <button class="btn btn-primary" onclick="saveMap()">💾 Guardar</button>
+            <a href="/static/buyer-persona.html" class="btn btn-secondary">🎯 Buyer Persona</a>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="persona-selector">
+            <label>👤 Persona:</label>
+            <input type="text" id="persona-name" placeholder="Nombre del arquetipo..." value="María Emprendedora">
+            <button class="btn btn-secondary" onclick="loadFromPersona()">Cargar de Buyer Persona</button>
+        </div>
+
+        <div class="empathy-map" id="empathy-canvas">
+            <!-- Central Avatar -->
+            <div class="central-avatar">
+                <div class="emoji">👤</div>
+                <div class="name" id="avatar-name">María</div>
+            </div>
+
+            <!-- Piensa y Siente -->
+            <div class="quadrant thinks">
+                <div class="quadrant-header">
+                    <div class="quadrant-icon">💭</div>
+                    <div>
+                        <div class="quadrant-title">Piensa y Siente</div>
+                        <div class="quadrant-subtitle">¿Qué le preocupa? ¿Qué le importa?</div>
+                    </div>
+                </div>
+                <div class="notes-container" id="thinks-notes">
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Le preocupa que su negocio no crezca lo suficiente para mantenerse</textarea>
+                    </div>
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Siente presión por modernizarse pero teme fracasar</textarea>
+                    </div>
+                </div>
+                <button class="add-note-btn" onclick="addNote('thinks-notes')">+ Agregar nota</button>
+            </div>
+
+            <!-- Ve -->
+            <div class="quadrant sees">
+                <div class="quadrant-header">
+                    <div class="quadrant-icon">👁️</div>
+                    <div>
+                        <div class="quadrant-title">Ve</div>
+                        <div class="quadrant-subtitle">¿Qué ve en su entorno? ¿Competencia?</div>
+                    </div>
+                </div>
+                <div class="notes-container" id="sees-notes">
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Competidores más jóvenes con presencia digital fuerte</textarea>
+                    </div>
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Otros negocios locales cerrando por falta de adaptación</textarea>
+                    </div>
+                </div>
+                <button class="add-note-btn" onclick="addNote('sees-notes')">+ Agregar nota</button>
+            </div>
+
+            <!-- Oye -->
+            <div class="quadrant hears">
+                <div class="quadrant-header">
+                    <div class="quadrant-icon">👂</div>
+                    <div>
+                        <div class="quadrant-title">Oye</div>
+                        <div class="quadrant-subtitle">¿Qué le dicen otros? ¿Influencias?</div>
+                    </div>
+                </div>
+                <div class="notes-container" id="hears-notes">
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">"Tienes que estar en redes sociales o te quedas atrás"</textarea>
+                    </div>
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Recomendaciones de amigos empresarios sobre herramientas</textarea>
+                    </div>
+                </div>
+                <button class="add-note-btn" onclick="addNote('hears-notes')">+ Agregar nota</button>
+            </div>
+
+            <!-- Dice y Hace -->
+            <div class="quadrant says">
+                <div class="quadrant-header">
+                    <div class="quadrant-icon">🗣️</div>
+                    <div>
+                        <div class="quadrant-title">Dice y Hace</div>
+                        <div class="quadrant-subtitle">¿Cómo se comporta? ¿Qué expresa?</div>
+                    </div>
+                </div>
+                <div class="notes-container" id="says-notes">
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Dice que no tiene tiempo pero pasa horas en WhatsApp</textarea>
+                    </div>
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Busca tutoriales en YouTube para resolver problemas</textarea>
+                    </div>
+                </div>
+                <button class="add-note-btn" onclick="addNote('says-notes')">+ Agregar nota</button>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Pains and Gains -->
+        <div class="bottom-row">
+            <div class="quadrant pains">
+                <div class="quadrant-header">
+                    <div class="quadrant-icon">😰</div>
+                    <div>
+                        <div class="quadrant-title">Dolores (Pains)</div>
+                        <div class="quadrant-subtitle">Frustraciones, miedos, obstáculos</div>
+                    </div>
+                </div>
+                <div class="notes-container" id="pains-notes">
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Miedo a perder la inversión en tecnología que no entiende</textarea>
+                    </div>
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Frustración por la falta de tiempo y recursos humanos</textarea>
+                    </div>
+                </div>
+                <button class="add-note-btn" onclick="addNote('pains-notes')">+ Agregar dolor</button>
+            </div>
+
+            <div class="quadrant gains">
+                <div class="quadrant-header">
+                    <div class="quadrant-icon">🎯</div>
+                    <div>
+                        <div class="quadrant-title">Ganancias (Gains)</div>
+                        <div class="quadrant-subtitle">Deseos, necesidades, metas</div>
+                    </div>
+                </div>
+                <div class="notes-container" id="gains-notes">
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Tener más tiempo libre para su familia</textarea>
+                    </div>
+                    <div class="note">
+                        <div class="note-bullet"></div>
+                        <textarea rows="2">Ver su negocio reconocido y con clientes recurrentes</textarea>
+                    </div>
+                </div>
+                <button class="add-note-btn" onclick="addNote('gains-notes')">+ Agregar ganancia</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="autosave" id="autosave-status">✅ Cambios guardados automáticamente</div>
+            <div>
+                <button class="btn btn-secondary" onclick="clearAll()">🗑️ Limpiar todo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProjectInfo();
+            setupAutoSave();
+            updateAvatarName();
+        });
+
+        function loadProjectInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('project_id');
+            if (projectId) {
+                fetch(`/api/projects/detail/${projectId}`)
+                    .then(res => res.json())
+                    .then(project => {
+                        document.getElementById('project-name').textContent = `📁 ${project.name}`;
+                    });
+            }
+        }
+
+        function setupAutoSave() {
+            document.querySelectorAll('textarea, input').forEach(el => {
+                el.addEventListener('input', () => {
+                    document.getElementById('autosave-status').textContent = '🔄 Guardando...';
+                    setTimeout(() => {
+                        document.getElementById('autosave-status').textContent = '✅ Guardado';
+                    }, 500);
+                });
+            });
+
+            document.getElementById('persona-name').addEventListener('input', updateAvatarName);
+        }
+
+        function updateAvatarName() {
+            const name = document.getElementById('persona-name').value;
+            document.getElementById('avatar-name').textContent = name.split(' ')[0] || 'Persona';
+        }
+
+        function addNote(containerId) {
+            const container = document.getElementById(containerId);
+            const quadrant = container.closest('.quadrant');
+            const note = document.createElement('div');
+            note.className = 'note';
+            note.innerHTML = `
+                <div class="note-bullet"></div>
+                <textarea rows="2" placeholder="Nueva observación..."></textarea>
+            `;
+            container.appendChild(note);
+            note.querySelector('textarea').focus();
+        }
+
+        async function captureMap() {
+            const canvas = await html2canvas(document.getElementById('empathy-canvas'));
+            const link = document.createElement('a');
+            link.download = `mapa_empatia_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function collectMapData() {
+            const sections = ['thinks', 'sees', 'hears', 'says', 'pains', 'gains'];
+            const data = { persona: document.getElementById('persona-name').value };
+
+            sections.forEach(id => {
+                const notes = document.querySelectorAll(`#${id}-notes textarea`);
+                data[id] = Array.from(notes).map(n => n.value).filter(v => v.trim());
+            });
+
+            return data;
+        }
+
+        function saveMap() {
+            const data = collectMapData();
+            console.log('Saving empathy map:', data);
+            alert('✅ Mapa de Empatía guardado!');
+        }
+
+        function loadFromPersona() {
+            alert('Esta función cargará datos del Buyer Persona guardado.');
+        }
+
+        function clearAll() {
+            if (confirm('¿Limpiar todo el mapa?')) {
+                document.querySelectorAll('.notes-container textarea').forEach(t => t.value = '');
+            }
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>

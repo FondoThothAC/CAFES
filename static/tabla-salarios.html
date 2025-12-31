@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabla de Salarios - AI Business Plan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: #0f172a;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+        }
+
+        .main-content {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .side-panel {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Official Data Card */
+        .official-card {
+            background: #1e293b;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .official-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f59e0b;
+        }
+
+        .official-label {
+            font-size: 0.9em;
+            color: #cbd5e1;
+        }
+
+        /* Table */
+        .salary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .salary-table th {
+            text-align: left;
+            padding: 12px;
+            background: #0f172a;
+            color: #64748b;
+            text-transform: uppercase;
+            font-size: 0.75em;
+            letter-spacing: 1px;
+        }
+
+        .salary-table td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            color: #e2e8f0;
+            font-size: 0.9em;
+        }
+
+        .salary-table tr:hover {
+            background: #1e293b;
+        }
+
+        .salary-cell {
+            font-family: monospace;
+            font-weight: 500;
+        }
+
+        .salary-low {
+            color: #f87171;
+        }
+
+        .salary-med {
+            color: #fbbf24;
+        }
+
+        .salary-high {
+            color: #4ade80;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            background: #334155;
+            color: #94a3b8;
+        }
+
+        .role-operative {
+            background: #3b82f620;
+            color: #60a5fa;
+        }
+
+        .role-technical {
+            background: #22c55e20;
+            color: #4ade80;
+        }
+
+        .role-manager {
+            background: #d946ef20;
+            color: #e879f9;
+        }
+
+        /* Calculator */
+        .calc-box {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8em;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #334155;
+            font-size: 0.9em;
+        }
+
+        .result-total {
+            font-weight: bold;
+            color: #f59e0b;
+        }
+
+        /* Stats */
+        .stat-bar {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>💰 Tabla de Salarios</h1>
+            <span style="font-size: 0.8em; color: #64748b;">Referencias Oficiales y de Mercado</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="loadData()">🔄 Actualizar Banxico</button>
+            <a href="/static/equipo-trabajo.html" class="btn btn-primary">👥 Ir a Equipo</a>
+            <a href="/" class="btn btn-secondary">← Dashboard</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="official-card">
+                <div>
+                    <div class="official-label">Salario Mínimo General 2024/2025</div>
+                    <div class="official-value" id="min-wage">$248.93 / día</div>
+                    <div style="font-size:0.8em;color:#64748b;margin-top:5px;">Fuente: CONASAMI / Banxico</div>
+                </div>
+                <div>
+                    <div class="official-label" style="text-align:right;">Zona Libre Frontera Norte</div>
+                    <div class="official-value" style="color:#4ade80;text-align:right;">$374.89 / día</div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <span>📊 Referencias de Mercado (Mensual Neto)</span>
+                <input type="text" placeholder="Filtrar puesto..." style="padding:6px;border-radius:4px;border:none;"
+                    onkeyup="filterTable(this.value)">
+            </div>
+
+            <table class="salary-table">
+                <thead>
+                    <tr>
+                        <th>Puesto</th>
+                        <th>Nivel</th>
+                        <th>Bajo (25%)</th>
+                        <th>Medio (Media)</th>
+                        <th>Alto (75%)</th>
+                        <th>Tendencia</th>
+                    </tr>
+                </thead>
+                <tbody id="salary-body">
+                    <!-- Operativos -->
+                    <tr>
+                        <td>Ayudante General</td>
+                        <td><span class="role-badge role-operative">Operativo</span></td>
+                        <td class="salary-cell salary-low">$6,500</td>
+                        <td class="salary-cell salary-med">$8,000</td>
+                        <td class="salary-cell salary-high">$9,500</td>
+                        <td>↗️ +5%</td>
+                    </tr>
+                    <tr>
+                        <td>Vendedor de Piso</td>
+                        <td><span class="role-badge role-operative">Operativo</span></td>
+                        <td class="salary-cell salary-low">$7,000</td>
+                        <td class="salary-cell salary-med">$9,000</td>
+                        <td class="salary-cell salary-high">$12,000</td>
+                        <td>➡️ Estable</td>
+                    </tr>
+                    <tr>
+                        <td>Chofer Repartidor (Lic B/C)</td>
+                        <td><span class="role-badge role-operative">Operativo</span></td>
+                        <td class="salary-cell salary-low">$9,000</td>
+                        <td class="salary-cell salary-med">$11,500</td>
+                        <td class="salary-cell salary-high">$14,000</td>
+                        <td>↗️ +8%</td>
+                    </tr>
+
+                    <!-- Técnicos/Admin -->
+                    <tr>
+                        <td>Auxiliar Administrativo</td>
+                        <td><span class="role-badge role-technical">Admin</span></td>
+                        <td class="salary-cell salary-low">$9,000</td>
+                        <td class="salary-cell salary-med">$11,000</td>
+                        <td class="salary-cell salary-high">$14,000</td>
+                        <td>➡️ Estable</td>
+                    </tr>
+                    <tr>
+                        <td>Contador General</td>
+                        <td><span class="role-badge role-technical">Profesional</span></td>
+                        <td class="salary-cell salary-low">$15,000</td>
+                        <td class="salary-cell salary-med">$22,000</td>
+                        <td class="salary-cell salary-high">$30,000</td>
+                        <td>↗️ +4%</td>
+                    </tr>
+                    <tr>
+                        <td>Desarrollador Jr (Web/App)</td>
+                        <td><span class="role-badge role-technical">Tecnología</span></td>
+                        <td class="salary-cell salary-low">$12,000</td>
+                        <td class="salary-cell salary-med">$18,000</td>
+                        <td class="salary-cell salary-high">$25,000</td>
+                        <td>↗️ +10%</td>
+                    </tr>
+
+                    <!-- Gerenciales -->
+                    <tr>
+                        <td>Gerente de Sucursal</td>
+                        <td><span class="role-badge role-manager">Gerencial</span></td>
+                        <td class="salary-cell salary-low">$18,000</td>
+                        <td class="salary-cell salary-med">$25,000</td>
+                        <td class="salary-cell salary-high">$35,000</td>
+                        <td>↗️ +3%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="side-panel">
+            <div class="section-title">🧮 Calculadora de Costo</div>
+            <div class="calc-box">
+                <div class="form-group">
+                    <label>Salario Neto Mensual Deseado</label>
+                    <input type="number" id="net-salary" value="10000" oninput="calculateCost()">
+                </div>
+
+                <div class="result-row">
+                    <span>Salario Bruto (aprox):</span>
+                    <span id="gross-salary">$11,500</span>
+                </div>
+                <div class="result-row">
+                    <span>IMSS Patronal:</span>
+                    <span id="imss-cost">$2,400</span>
+                </div>
+                <div class="result-row">
+                    <span>Infonavit (5%):</span>
+                    <span id="infonavit-cost">$575</span>
+                </div>
+                <div class="result-row">
+                    <span>RCV + Impuesto Nómina:</span>
+                    <span id="other-tax">$850</span>
+                </div>
+
+                <div class="result-row result-total">
+                    <span>COSTO TOTAL EMPRESA:</span>
+                    <span id="total-cost">$15,325</span>
+                </div>
+
+                <div style="margin-top:15px; font-size:0.8em; color:#94a3b8; text-align:center;">
+                    Factor de carga social estimado: <span id="social-factor" style="color:#f59e0b;">1.53x</span>
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top:25px;">📉 Distribución Salarial MX</div>
+            <div style="font-size:0.85em;">
+                <div style="margin-bottom:10px;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span>Salario Mínimo</span>
+                        <span>25% Fuerza Lab.</span>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" style="width:25%"></div>
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span>$10k - $20k</span>
+                        <span>45% Fuerza Lab.</span>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" style="width:45%"></div>
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span>$20k - $40k</span>
+                        <span>20% Fuerza Lab.</span>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" style="width:20%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;">
+                        <span>+$40k</span>
+                        <span>10% Fuerza Lab.</span>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" style="width:10%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            calculateCost();
+        });
+
+        async function loadData() {
+            try {
+                // Try to get real min wage from API
+                const res = await fetch('/api/banxico/salario-minimo');
+                const data = await res.json();
+
+                if (data.valor) {
+                    document.getElementById('min-wage').textContent = `$${data.valor.toFixed(2)} / día`;
+                    // Assume +50% for border zone roughly if not explicit
+                    // In reality 2024 is $374.89 vs $248.93 (~1.5x)
+                }
+            } catch (e) {
+                console.log('Using default static data');
+            }
+        }
+
+        function filterTable(text) {
+            const rows = document.getElementById('salary-body').getElementsByTagName('tr');
+            const search = text.toLowerCase();
+
+            for (let row of rows) {
+                const role = row.cells[0].textContent.toLowerCase();
+                const level = row.cells[1].textContent.toLowerCase();
+                if (role.includes(search) || level.includes(search)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        }
+
+        function calculateCost() {
+            const net = parseFloat(document.getElementById('net-salary').value) || 0;
+
+            // Simplified reverse calculation
+            // Gross is roughly Net / 0.85 for lower salaries, Net / 0.75 for higher
+            const taxFactor = net > 20000 ? 0.75 : 0.88;
+            const gross = net / taxFactor;
+
+            // Employer costs based on Gross
+            const imss = gross * 0.22; // Approx IMSS + RCV
+            const infonavit = gross * 0.05;
+            const payrollTax = gross * 0.03; // ISN State tax
+
+            const total = gross + imss + infonavit + payrollTax;
+            const factor = total / net;
+
+            document.getElementById('gross-salary').textContent = `$${gross.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            document.getElementById('imss-cost').textContent = `$${imss.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            document.getElementById('infonavit-cost').textContent = `$${infonavit.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            document.getElementById('other-tax').textContent = `$${payrollTax.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+            document.getElementById('total-cost').textContent = `$${total.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+
+            document.getElementById('social-factor').textContent = `${factor.toFixed(2)}x`;
+        }
+    </script>
+    <footer
+        style="margin-top: 50px; padding: 30px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85em; color: #94a3b8; background: rgba(15, 23, 42, 0.5);">
+        <p>© 2024 - 2025 Fondo Thoth AC. Todos los derechos reservados.</p>
+        <p>Software propiedad y desarrollado por <strong>Fondo Thoth AC</strong>.</p>
+        <p style="margin-top: 5px;">Licencia concedida a: <strong>CENTRO DE ASESORÍA FINANCIERA Y EMPRENDIMIENTO SOCIAL
+                (CAFES)</strong>.</p>
+    </footer>
+</body>
+
+</html>
